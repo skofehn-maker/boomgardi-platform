@@ -48,17 +48,17 @@ def test_header_has_a_search_bar_and_the_notification_bell():
     assert 'aria-label="اعلان‌ها"' in body
 
 
-def test_four_kpi_cards_cover_users_bookings_pending_and_listings():
+def test_kpi_cards_cover_users_bookings_and_revenue():
     body = asyncio.run(_admin_html())
 
     for element_id in (
         'id="stat-users"',
         'id="stat-bookings"',
-        'id="stat-listings"',
+        'id="stat-revenue"',
     ):
         assert element_id in body, element_id
 
-    for label in ("کل کاربران", "کل رزروها", "کل اقامتگاه‌ها"):
+    for label in ("کل کاربران", "کل رزروها", "درآمد کل"):
         assert label in body, label
 
 

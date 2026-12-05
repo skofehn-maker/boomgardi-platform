@@ -21,7 +21,7 @@
             min-height: 100vh;
             background: var(--cream);
             color: var(--coffee-deep);
-            font-family: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+            font-family: Tahoma, "Segoe UI", Arial, sans-serif;
             font-size: 14px;
             -webkit-font-smoothing: antialiased;
         }
@@ -909,6 +909,11 @@
     </main>
 </div>
 
+<!-- Pay action template: cloned for each pending booking row. -->
+<template id="booking-action-pay">
+    <button type="button" class="mini-btn primary" data-action="pay">پرداخت</button>
+</template>
+
 <!-- Edit profile modal -->
 <div id="profile-edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
     <div class="modal-card">
@@ -938,6 +943,48 @@
                 <button id="edit-submit" class="btn" type="submit">ذخیره تغییرات</button>
                 <button id="edit-cancel" class="mini-btn" type="button">انصراف</button>
                 <span id="edit-message" class="edit-note" role="status" aria-live="polite"></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Review modal -->
+<div id="review-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h2 id="review-modal-title" class="modal-title">ثبت نظر</h2>
+                <p id="review-modal-sub" class="modal-sub">تجربهٔ اقامت خود را با دیگران به اشتراک بگذارید.</p>
+            </div>
+            <button id="review-close" type="button" class="modal-close" aria-label="بستن پنجره">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form id="review-form" class="edit-fields" novalidate>
+            <input id="review-booking-id" type="hidden">
+            <label class="edit-field" for="review-rating">
+                <span class="edit-label">امتیاز شما</span>
+                <select id="review-rating" class="edit-input">
+                    <option value="5">۵ — عالی</option>
+                    <option value="4">۴ — خوب</option>
+                    <option value="3">۳ — متوسط</option>
+                    <option value="2">۲ — ضعیف</option>
+                    <option value="1">۱ — نامناسب</option>
+                </select>
+            </label>
+            <label class="edit-field" for="review-text">
+                <span class="edit-label">متن نظر</span>
+                <textarea id="review-text" class="edit-input" rows="4" maxlength="1000"
+                          placeholder="از اقامت، میزبان و امکانات بگویید…"></textarea>
+            </label>
+            <p class="edit-note">نظر شما در این مرورگر نگه داشته می‌شود و برای نمایش نمونه استفاده می‌شود.</p>
+            <div class="edit-actions">
+                <button id="review-submit" class="btn" type="submit">ثبت نظر</button>
+                <button id="review-cancel" class="mini-btn" type="button">انصراف</button>
+                <span id="review-message" class="edit-note" role="status" aria-live="polite"></span>
             </div>
         </form>
     </div>
@@ -1223,9 +1270,15 @@
     const bookingsBody = document.getElementById('profile-bookings-body');
     const bookingsCaption = document.getElementById('profile-bookings-caption');
     const searchInput = document.getElementById('topbar-search');
+    const PAY_TEMPLATE = document.getElementById('booking-action-pay');
 
     let myBookings = [];
     let bookingSearchTerm = '';
+
+    function isFinished(booking) {
+        const checkout = asDate(booking.check_out);
+        return Boolean(checkout) && checkout.getTime() < Date.now();
+    }
 
     function dayLabel(value) {
         if (!value) {
@@ -1289,13 +1342,21 @@
             actions.className = 'booking-actions';
 
             if (status === 'pending') {
-                // Payment happens on the mock gateway page (phase 14), never
-                // straight from the dashboard.
-                const payLink = document.createElement('a');
-                payLink.href = '/payment/' + encodeURIComponent(booking.id);
-                payLink.className = 'mini-btn primary';
-                payLink.textContent = 'پرداخت';
-                actions.appendChild(payLink);
+                // Mock payment runs in place: PATCH /pay confirms the booking.
+                const payButton = PAY_TEMPLATE.content.firstElementChild.cloneNode(true);
+                payButton.setAttribute('data-id', booking.id);
+                actions.appendChild(payButton);
+            }
+
+            if (status === 'confirmed' && isFinished(booking)) {
+                const reviewButton = document.createElement('button');
+                reviewButton.type = 'button';
+                reviewButton.className = 'mini-btn';
+                reviewButton.textContent = 'ثبت نظر';
+                reviewButton.setAttribute('data-action', 'review');
+                reviewButton.setAttribute('data-id', booking.id);
+                reviewButton.setAttribute('data-listing', booking.listing_title || 'اقامتگاه');
+                actions.appendChild(reviewButton);
             }
 
             const cancelBtn = document.createElement('button');
@@ -1358,10 +1419,13 @@
 
     async function runBookingAction(btn) {
         const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action') || 'cancel';
         btn.disabled = true;
 
-        // Only cancellation is handled here; payment moved to /payment/{id}.
-        const endpoint = '/api/v1/bookings/' + encodeURIComponent(id) + '/cancel';
+        // Mock payment confirms the pending booking; cancellation releases it.
+        const endpoint = action === 'pay'
+            ? '/api/v1/bookings/' + encodeURIComponent(id) + '/pay'
+            : '/api/v1/bookings/' + encodeURIComponent(id) + '/cancel';
 
         try {
             const response = await fetch(endpoint, {
@@ -1418,9 +1482,95 @@
 
     bookingsBody.addEventListener('click', function (event) {
         const btn = event.target.closest('button[data-action]');
-        if (btn) {
-            runBookingAction(btn);
+        if (!btn) {
+            return;
         }
+        if (btn.getAttribute('data-action') === 'review') {
+            openReviewModal(btn);
+            return;
+        }
+        runBookingAction(btn);
+    });
+
+    // --- Reviews (local only) ---------------------------------------------
+    const REVIEW_KEY = 'boomgardi_reviews';
+    const reviewModal = document.getElementById('review-modal');
+    const reviewForm = document.getElementById('review-form');
+    const reviewBookingId = document.getElementById('review-booking-id');
+    const reviewRating = document.getElementById('review-rating');
+    const reviewText = document.getElementById('review-text');
+    const reviewMessage = document.getElementById('review-message');
+    const reviewSub = document.getElementById('review-modal-sub');
+
+    function readReviews() {
+        try {
+            const stored = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
+            return Array.isArray(stored) ? stored : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function openReviewModal(btn) {
+        reviewBookingId.value = btn.getAttribute('data-id') || '';
+        reviewSub.textContent = btn.getAttribute('data-listing') || 'اقامتگاه';
+        reviewRating.value = '5';
+        reviewText.value = '';
+        reviewMessage.textContent = '';
+        reviewMessage.classList.remove('error', 'ok');
+        reviewModal.classList.remove('hidden');
+        reviewText.focus();
+    }
+
+    function closeReviewModal() {
+        reviewModal.classList.add('hidden');
+    }
+
+    document.getElementById('review-close').addEventListener('click', closeReviewModal);
+    document.getElementById('review-cancel').addEventListener('click', closeReviewModal);
+    reviewModal.addEventListener('click', function (event) {
+        if (event.target === reviewModal) { closeReviewModal(); }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !reviewModal.classList.contains('hidden')) {
+            closeReviewModal();
+        }
+    });
+
+    reviewForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const text = reviewText.value.trim();
+        if (text.length < 5) {
+            reviewMessage.textContent = 'متن نظر باید دست‌کم ۵ نویسه باشد.';
+            reviewMessage.classList.remove('ok');
+            reviewMessage.classList.add('error');
+            return;
+        }
+
+        const reviews = readReviews();
+        reviews.push({
+            booking_id: reviewBookingId.value,
+            listing: reviewSub.textContent,
+            rating: Number(reviewRating.value) || 5,
+            text: text,
+            created_at: new Date().toISOString()
+        });
+
+        try {
+            localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
+        } catch (error) {
+            reviewMessage.textContent = 'ذخیرهٔ نظر در این مرورگر ممکن نشد.';
+            reviewMessage.classList.remove('ok');
+            reviewMessage.classList.add('error');
+            return;
+        }
+
+        reviewMessage.textContent = 'نظر شما ثبت شد. سپاس از همراهی شما.';
+        reviewMessage.classList.remove('error');
+        reviewMessage.classList.add('ok');
+        reviewText.value = '';
+        renderBookings();
     });
 
     searchInput.addEventListener('input', function (event) {

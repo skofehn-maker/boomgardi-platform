@@ -42,13 +42,13 @@ def test_every_dashboard_has_the_header_search_bell_and_user():
         assert 'id="topbar-name"' in body, path
 
 
-def test_admin_kpis_cover_users_bookings_and_listings():
+def test_admin_kpis_cover_users_bookings_and_revenue():
     body = asyncio.run(_html("/admin"))
 
-    for element_id in ('id="stat-users"', 'id="stat-bookings"', 'id="stat-listings"'):
+    for element_id in ('id="stat-users"', 'id="stat-bookings"', 'id="stat-revenue"'):
         assert element_id in body, element_id
 
-    for label in ("کل کاربران", "کل رزروها", "کل اقامتگاه‌ها"):
+    for label in ("کل کاربران", "کل رزروها", "درآمد کل"):
         assert label in body, label
 
 
@@ -62,7 +62,7 @@ def test_host_kpis_cover_listings_bookings_and_revenue():
     ):
         assert element_id in body, element_id
 
-    for label in ("اقامتگاه‌های من", "رزروهای من", "درآمد"):
+    for label in ("اقامتگاه‌های من", "رزروهای من", "درآمد کل"):
         assert label in body, label
 
     # Revenue is derived from the two existing endpoints, not a new one.

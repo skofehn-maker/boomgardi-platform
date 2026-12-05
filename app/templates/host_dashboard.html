@@ -21,7 +21,7 @@
             min-height: 100vh;
             background: var(--cream);
             color: var(--coffee-deep);
-            font-family: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+            font-family: Tahoma, "Segoe UI", Arial, sans-serif;
             font-size: 14px;
             -webkit-font-smoothing: antialiased;
         }
@@ -794,7 +794,7 @@
             </div>
             <div class="head-actions">
                 <button id="my-listings-refresh" type="button" class="mini-btn">بروزرسانی</button>
-                <a href="#listing-form" class="btn">
+                <a href="#listing-form" id="listing-open" class="btn">
                     <svg fill="none" viewBox="0 0 24 24" stroke-width="1.9" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                     </svg>
@@ -833,7 +833,7 @@
 
             <div class="kpi">
                 <div class="kpi-head">
-                    <p class="kpi-label">درآمد</p>
+                    <p class="kpi-label">درآمد کل</p>
                     <span class="kpi-icon">
                         <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m3-9.75c0-1.243-1.343-2.25-3-2.25s-3 1.007-3 2.25 1.343 2.25 3 2.25 3 1.007 3 2.25-1.343 2.25-3 2.25-3-1.007-3-2.25"/>
@@ -916,24 +916,21 @@
             </div>
         </section>
 
-        <!-- New listing -->
-        <div class="page-head" id="listing-form-anchor">
+        <!-- New listing: opened from the page actions as a modal. -->
+<div id="listing-modal" class="modal hidden" role="dialog" aria-modal="true"
+     aria-labelledby="listing-modal-title">
+    <div class="modal-card">
+        <div class="modal-head">
             <div>
-                <h1 class="page-title">اقامتگاه جدید</h1>
-                <p class="page-subtitle">
-                    اطلاعات اقامتگاه خود را وارد کنید. اقامتگاه ابتدا به‌صورت پیش‌نویس ثبت می‌شود و تا زمان انتشار
-                    در فهرست عمومی نمایش داده نمی‌شود.
-                </p>
+                <h2 id="listing-modal-title" class="modal-title">اقامتگاه جدید</h2>
+                <p class="modal-sub">عنوان، شهر، نشانی و توضیحات اقامتگاه را وارد کنید.</p>
             </div>
+            <button id="listing-close" type="button" class="modal-close" aria-label="بستن پنجره">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
-
-        <section class="panel">
-            <div class="panel-head">
-                <div>
-                    <h2 class="panel-title">مشخصات اقامتگاه</h2>
-                    <p class="panel-sub">شما به‌عنوان میزبان این اقامتگاه ثبت می‌شوید.</p>
-                </div>
-            </div>
 
             <div class="form-body">
                 <div id="form-error" class="alert hidden" role="alert" style="margin: 0 0 14px;">
@@ -982,7 +979,8 @@
                     </div>
                 </form>
             </div>
-        </section>
+    </div>
+</div>
 
         <section id="result-card" class="panel hidden" aria-live="polite">
             <div class="result-head">
@@ -1220,6 +1218,7 @@
         document.getElementById('result-id').textContent = listing.id || '—';
         document.getElementById('result-status').textContent =
             STATUS_LABELS[listing.status] || listing.status || '—';
+        listingModal.classList.add('hidden');
         resultCard.classList.remove('hidden');
         resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
@@ -1533,9 +1532,32 @@
         renderMyListings(listings);
     });
 
-    document.getElementById('listing-form-link').addEventListener('click', function () {
-        document.getElementById('listing-form-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // --- New listing (modal) ---------------------------------------------
+    const listingModal = document.getElementById('listing-modal');
+
+    function openListingModal() {
+        errorBox.classList.add('hidden');
+        listingModal.classList.remove('hidden');
         document.getElementById('title').focus();
+    }
+
+    function closeListingModal() {
+        listingModal.classList.add('hidden');
+    }
+
+    document.getElementById('listing-form-link').addEventListener('click', openListingModal);
+    document.getElementById('listing-open').addEventListener('click', function (event) {
+        event.preventDefault();
+        openListingModal();
+    });
+    document.getElementById('listing-close').addEventListener('click', closeListingModal);
+    listingModal.addEventListener('click', function (event) {
+        if (event.target === listingModal) { closeListingModal(); }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !listingModal.classList.contains('hidden')) {
+            closeListingModal();
+        }
     });
 
     // --- Add room (modal) -------------------------------------------------

@@ -22,7 +22,7 @@
             min-height: 100vh;
             background: var(--cream);
             color: var(--coffee-deep);
-            font-family: "Vazirmatn", "IRANSans", "Segoe UI", Tahoma, Arial, sans-serif;
+            font-family: Tahoma, "Segoe UI", Arial, sans-serif;
             font-size: 14px;
             -webkit-font-smoothing: antialiased;
         }
@@ -522,6 +522,9 @@
 
         .row-action svg { width: 15px; height: 15px; stroke: currentColor; fill: none; }
         .row-action:hover { background: var(--cream); color: var(--coffee-dark); }
+        .row-action.danger { color: #8a4b2f; }
+        .row-action.danger:hover { background: #f7ece3; color: #6d3a22; }
+        .row-action:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .badge-pending { background: #fdf4e6; color: #8a5a34; border-color: #ecdcc4; }
         .badge-confirmed { background: #eff4ea; color: #4f6b3a; border-color: #dbe6d1; }
@@ -775,15 +778,15 @@
 
             <div class="kpi">
                 <div class="kpi-head">
-                    <p class="kpi-label">کل اقامتگاه‌ها</p>
+                    <p class="kpi-label">درآمد کل</p>
                     <span class="kpi-icon sand">
                         <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12 12 3l9.75 9M4.5 9.75v9a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-9"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m3-9.75c0-1.243-1.343-2.25-3-2.25s-3 1.007-3 2.25 1.343 2.25 3 2.25 3 1.007 3 2.25-1.343 2.25-3 2.25-3-1.007-3-2.25"/>
                         </svg>
                     </span>
                 </div>
-                <p id="stat-listings" class="kpi-value">—</p>
-                <p class="kpi-note">شامل پیش‌نویس و منتشرشده</p>
+                <p id="stat-revenue" class="kpi-value">—</p>
+                <p class="kpi-note">فقط رزروهای تأییدشده</p>
             </div>
         </section>
 
@@ -876,6 +879,10 @@
                 <p id="table-footer">—</p>
             </div>
         </section>
+
+        <template id="ban-action-template">
+            <button type="button" class="row-action danger" data-ban-user>مسدود کردن</button>
+        </template>
 
     </div>
 
@@ -1175,10 +1182,47 @@
         document.getElementById(id).textContent = value === null ? '—' : faNumber(value);
     }
 
+    function nightsBetween(checkIn, checkOut) {
+        const start = asDate(checkIn);
+        const end = asDate(checkOut);
+        if (!start || !end) {
+            return 0;
+        }
+        return Math.max(0, Math.round((end.getTime() - start.getTime()) / 86400000));
+    }
+
+    function roomPrice(roomId) {
+        for (let index = 0; index < listings.length; index += 1) {
+            const rooms = listings[index].rooms || [];
+            for (let room = 0; room < rooms.length; room += 1) {
+                if (rooms[room].id === roomId) {
+                    return Number(rooms[room].price_per_night) || 0;
+                }
+            }
+        }
+        return 0;
+    }
+
+    // Presentation-only estimate: confirmed bookings at the room's current rate.
+    function confirmedRevenue() {
+        return bookings.reduce(function (total, booking) {
+            if (booking.status !== 'confirmed') {
+                return total;
+            }
+            return total + nightsBetween(booking.check_in, booking.check_out) * roomPrice(booking.room_id);
+        }, 0);
+    }
+
     function renderKpis() {
         setKpi('stat-users', usersLoaded ? users.length : null);
         setKpi('stat-bookings', bookingsLoaded ? bookings.length : null);
-        setKpi('stat-listings', listingsLoaded ? listings.length : null);
+
+        const revenueElement = document.getElementById('stat-revenue');
+        if (!bookingsLoaded || !listingsLoaded) {
+            revenueElement.textContent = '—';
+        } else {
+            revenueElement.innerHTML = faNumber(Math.round(confirmedRevenue())) + ' <small>تومان</small>';
+        }
     }
 
     function renderTable() {
@@ -1207,6 +1251,12 @@
             const createdTitle = created ? faDateTime.format(created) : '';
             const name = user.full_name || 'بدون نام';
             const encodedEmail = encodeURIComponent(user.email || '');
+            const canBan = Boolean(user.is_active) && user.role !== 'admin'
+                && String(user.id) !== String(claims.sub || '');
+            const banMarkup = canBan
+                ? '<button type="button" class="row-action danger" data-ban-user="'
+                    + escapeHtml(String(user.id)) + '">مسدود کردن</button>'
+                : '';
 
             return '<tr>'
                 + '<td>'
@@ -1222,7 +1272,9 @@
                 + '<td class="col-center">'
                 + '<a href="mailto:' + escapeHtml(encodedEmail) + '" class="row-action">'
                 + '<svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0-9.75 6.75L2.25 6.75"/></svg>'
-                + 'ایمیل</a></td>'
+                + 'ایمیل</a>'
+                + banMarkup
+                + '</td>'
                 + '</tr>';
         }).join('');
     }
@@ -1277,6 +1329,57 @@
             refreshIcon.classList.remove('animate-spin');
         }
     }
+
+    function makeIdempotencyKey() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        return 'admin-ban-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+    }
+
+    async function banUser(button) {
+        const userId = button.getAttribute('data-ban-user');
+        if (!userId) {
+            return;
+        }
+        if (!window.confirm('این کاربر مسدود شود؟ تا فعال‌سازی مجدد نمی‌تواند وارد شود.')) {
+            return;
+        }
+
+        button.disabled = true;
+        try {
+            const response = await fetch('/api/v1/users/' + encodeURIComponent(userId) + '/ban', {
+                method: 'PATCH',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                    'Idempotency-Key': makeIdempotencyKey()
+                }
+            });
+
+            if (response.status === 401) {
+                signOut();
+                return;
+            }
+            if (!response.ok) {
+                showError('مسدودسازی انجام نشد', 'وضعیت کاربر تغییر نکرد. دوباره تلاش کنید.');
+                return;
+            }
+
+            hideError();
+            await loadUsers();
+        } catch (error) {
+            showError('ارتباط با سرور برقرار نشد', 'اتصال شبکه را بررسی کنید و دوباره تلاش کنید.');
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    tbody.addEventListener('click', function (event) {
+        const banButton = event.target.closest('[data-ban-user]');
+        if (banButton) {
+            banUser(banButton);
+        }
+    });
 
     function bindSearch(element) {
         if (!element) { return; }
