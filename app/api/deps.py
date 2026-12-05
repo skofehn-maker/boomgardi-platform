@@ -59,3 +59,26 @@ async def get_current_admin(user: User = Depends(get_current_user)) -> User:
             detail="این بخش فقط برای مدیران سامانه در دسترس است",
         )
     return user
+
+
+def require_roles(*roles: str):
+    """Build a dependency that allows only the given stored roles (ADR 0015).
+
+    Role separation is decided by the token subject's stored role, never by
+    anything the caller sends, and a mismatch is a ``403`` (the caller is
+    authenticated, just not allowed here).
+    """
+
+    async def _guard(user: User = Depends(get_current_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="این بخش برای نقش حساب شما در دسترس نیست",
+            )
+        return user
+
+    return _guard
+
+
+get_current_host = require_roles("host")
+get_current_guest = require_roles("guest")

@@ -1063,6 +1063,16 @@
     }
 
     const token = localStorage.getItem(STORAGE_KEY);
+
+    // Role separation (ADR 0015): only an admin may stay on this shell.
+    try {
+        const cachedRole = (JSON.parse(localStorage.getItem('current_user') || 'null') || {}).role;
+        if (cachedRole && cachedRole !== 'admin') {
+            window.location.replace(cachedRole === 'host' ? '/host' : '/profile');
+        }
+    } catch (error) {
+        // A malformed cache falls through to the token checks below.
+    }
     const claims = token ? decodeToken(token) : null;
     if (!claims || !claims.exp || claims.exp * 1000 <= Date.now()) {
         signOut();

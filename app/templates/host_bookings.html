@@ -293,10 +293,10 @@
         </a>
 
         <nav class="nav" aria-label="ناوبری">
-            <a href="/profile" class="nav-link">داشبورد</a>
-            <a href="/host" class="nav-link">میزبانی</a>
+            <a href="/host" class="nav-link">داشبورد</a>
+            <a href="/host" class="nav-link">اقامتگاه‌های من</a>
             <a href="/host/bookings" class="nav-link current">رزروهای من</a>
-            <a id="admin-link" href="/admin" class="nav-link hidden">پنل مدیریت</a>
+            <a href="/profile" class="nav-link">تنظیمات</a>
         </nav>
 
         <button id="logout-button" type="button" class="logout-btn">
@@ -606,9 +606,6 @@
 
     try {
         const user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
-        if (user && user.role === 'admin') {
-            document.getElementById('admin-link').classList.remove('hidden');
-        }
     } catch (error) {
         /* corrupt cache: the API is the source of truth */
     }
