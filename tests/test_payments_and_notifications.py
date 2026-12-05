@@ -337,12 +337,13 @@ def test_payment_page_is_served_and_shows_the_pay_button():
     asyncio.run(scenario())
 
 
-def test_profile_links_to_the_payment_page_instead_of_paying_directly():
+def test_profile_pays_pending_bookings_in_place():
     async def scenario():
         async with seeded_client() as client:
             body = (await client.get("/profile")).text
-            assert "/payment/" in body
-            assert "data-action', 'pay'" not in body
+            # Phase 17 moved mock payment onto the dashboard itself.
+            assert 'data-action="pay"' in body
+            assert "/pay" in body
             assert "notifications.js" in body
             assert 'id="notification-bell"' in body
 
