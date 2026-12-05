@@ -15,7 +15,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import aliased
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_admin, get_current_user
+from app.api.deps import (
+    get_current_admin,
+    get_current_guest,
+    get_current_host,
+    require_roles,
+)
 from app.core.database import get_db
 from app.models.booking import Booking
 from app.models.listing import Listing, Room
@@ -51,7 +56,7 @@ async def create_booking(
         description="Unique key per booking attempt; a replay returns the original booking.",
     ),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_guest),
 ) -> Booking:
     if payload.check_out <= payload.check_in:
         raise HTTPException(
@@ -128,6 +133,10 @@ async def create_booking(
         return duplicate
 
     await db.refresh(booking)
+    # The total is derived from the stored room price, never from the client.
+    booking.total_price = _price_for(
+        payload.check_in, payload.check_out, room.price_per_night
+    )
     return booking
 
 
@@ -203,9 +212,13 @@ async def list_all_bookings(
 )
 async def list_host_bookings(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_host),
 ) -> list[HostBookingResponse]:
-    """Every booking made against a room in one of the caller's listings."""
+    """Bookings of the caller's own listings only (ADR 0015).
+
+    The query walks ``Booking -> Room -> Listing`` and filters on
+    ``Listing.host_id``, so a host can never read another host's inbox.
+    """
     rows = await db.execute(
         select(
             Booking,
@@ -248,8 +261,9 @@ async def list_host_bookings(
 )
 async def list_my_bookings(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("guest", "host")),
 ) -> list[GuestBookingResponse]:
+    """The caller's own stays; hosts keep this for their account page."""
     rows = await db.execute(
         select(
             Booking,
@@ -275,12 +289,21 @@ async def list_my_bookings(
             created_at=booking.created_at,
             room_name=room_name,
             price_per_night=price_per_night,
+            total_price=_price_for(booking.check_in, booking.check_out, price_per_night),
             listing_id=listing_id,
             listing_title=listing_title,
             listing_city=listing_city,
         )
         for booking, room_name, price_per_night, listing_id, listing_title, listing_city in rows.all()
     ]
+
+
+def _price_for(
+    check_in: date, check_out: date, price_per_night: float | None
+) -> float:
+    """Server-side stay total: nights × the room's nightly price (ADR 0015)."""
+    nights = (check_out - check_in).days
+    return round(max(nights, 0) * float(price_per_night or 0), 2)
 
 
 async def _listing_for(db: AsyncSession, booking: Booking) -> Listing | None:
@@ -362,7 +385,7 @@ async def confirm_booking(
         description="Unique key per action; replaying it is a no-op.",
     ),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_host),
 ) -> Booking:
     booking = await _load_host_booking(db, booking_id, current_user)
 
@@ -398,7 +421,7 @@ async def cancel_booking(
         description="Unique key per action; replaying it is a no-op.",
     ),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles("guest", "host")),
 ) -> Booking:
     booking = await _load_mutable_booking(db, booking_id, current_user)
 
@@ -435,7 +458,7 @@ async def pay_booking(
         description="Unique key per payment attempt; replaying it is a no-op.",
     ),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_guest),
 ) -> Booking:
     booking = await _load_mutable_booking(db, booking_id, current_user)
 

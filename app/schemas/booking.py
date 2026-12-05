@@ -21,6 +21,9 @@ class BookingResponse(BaseModel):
     status: str
     created_at: datetime
 
+    # Server-side stay total (nights × room price). The client never sends it.
+    total_price: float | None = None
+
 
 class HostBookingResponse(BookingResponse):
     """A booking as the host sees it: who, which room, which listing."""
@@ -62,6 +65,7 @@ class GuestBookingResponse(BaseModel):
     created_at: datetime
     room_name: str
     price_per_night: float
+    total_price: float
     listing_id: UUID
     listing_title: str
     listing_city: str

@@ -237,12 +237,12 @@ def test_balance_data_model_has_no_stale_duplicate_constraint():
     async def scenario():
         async with seeded_client() as client:
             token = await _token(client, ADMIN)
+            # Phase 18 (ADR 0015): the admin shell reads /bookings/all only.
             mine = await client.get(
                 "/api/v1/bookings/mine",
                 headers={"Authorization": f"Bearer {token}"},
             )
-            assert mine.status_code == 200, mine.text
-            assert mine.json() == []
+            assert mine.status_code == 403, mine.text
 
     asyncio.run(scenario())
 
