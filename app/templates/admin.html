@@ -64,10 +64,10 @@
             width: 272px;
             display: flex;
             flex-direction: column;
-            background: var(--cream-dark);
-            color: var(--coffee-deep);
-            border-left: 1px solid var(--cream-line);
-            box-shadow: -16px 0 40px rgba(74, 59, 50, 0.10);
+            background: var(--coffee-deep);
+            color: var(--cream);
+            border-left: 1px solid rgba(245, 240, 230, 0.12);
+            box-shadow: -16px 0 40px rgba(0, 0, 0, 0.26);
             transition: transform 0.3s ease;
         }
 
@@ -77,7 +77,7 @@
             gap: 11px;
             height: 72px;
             padding: 0 18px;
-            border-bottom: 1px solid rgba(111, 78, 55, 0.14);
+            border-bottom: 1px solid rgba(245, 240, 230, 0.14);
         }
 
         .sidebar-logo {
@@ -89,13 +89,14 @@
             justify-content: center;
             border-radius: 12px;
             background: var(--coffee);
-            box-shadow: 0 8px 18px rgba(111, 78, 55, 0.30);
+            border: 1px solid rgba(245, 240, 230, 0.16);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
         }
 
         .sidebar-logo svg { width: 21px; height: 21px; stroke: var(--cream); }
 
-        .sidebar-brand-name { font-size: 16px; font-weight: 800; color: var(--coffee-dark); letter-spacing: 0.2px; }
-        .sidebar-brand-note { font-size: 11px; color: #8a7261; margin-top: 3px; }
+        .sidebar-brand-name { font-size: 16px; font-weight: 800; color: var(--cream); letter-spacing: 0.2px; }
+        .sidebar-brand-note { font-size: 11px; color: rgba(245, 240, 230, 0.68); margin-top: 3px; }
 
         .sidebar-close {
             margin-right: auto;
@@ -103,12 +104,12 @@
             border: 0;
             border-radius: 9px;
             background: transparent;
-            color: var(--coffee);
+            color: rgba(245, 240, 230, 0.78);
             cursor: pointer;
             transition: background 0.18s ease;
         }
 
-        .sidebar-close:hover { background: rgba(111, 78, 55, 0.12); }
+        .sidebar-close:hover { background: rgba(245, 240, 230, 0.12); }
         .sidebar-close svg { width: 18px; height: 18px; stroke: currentColor; fill: none; }
 
         .nav {
@@ -121,7 +122,7 @@
             padding: 0 12px 10px;
             font-size: 11px;
             font-weight: 600;
-            color: #8a7261;
+            color: rgba(245, 240, 230, 0.55);
         }
 
         .nav-link {
@@ -133,39 +134,39 @@
             border-radius: 12px;
             font-size: 13.5px;
             font-weight: 600;
-            color: #5a4636;
+            color: rgba(245, 240, 230, 0.78);
             transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .nav-link svg { width: 19px; height: 19px; stroke: var(--coffee); fill: none; transition: stroke 0.18s ease; }
+        .nav-link svg { width: 19px; height: 19px; stroke: rgba(245, 240, 230, 0.78); fill: none; transition: stroke 0.18s ease; }
 
-        .nav-link:hover { background: rgba(111, 78, 55, 0.10); color: var(--coffee-dark); }
-        .nav-link:hover svg { stroke: var(--coffee-dark); }
+        .nav-link:hover { background: rgba(245, 240, 230, 0.10); color: var(--cream); }
+        .nav-link:hover svg { stroke: var(--cream); }
 
         .nav-link.active {
             background: var(--coffee);
-            color: var(--cream);
-            box-shadow: 0 8px 20px rgba(111, 78, 55, 0.28);
+            color: #ffffff;
+            box-shadow: inset 0 0 0 1px rgba(245, 240, 230, 0.16), 0 8px 20px rgba(0, 0, 0, 0.26);
         }
 
-        .nav-link.active svg { stroke: var(--cream); }
+        .nav-link.active svg { stroke: #ffffff; }
 
-        .nav-link.disabled { color: rgba(74, 59, 50, 0.42); cursor: not-allowed; }
-        .nav-link.disabled svg { stroke: rgba(74, 59, 50, 0.35); }
-        .nav-link.disabled:hover { background: rgba(111, 78, 55, 0.05); color: rgba(74, 59, 50, 0.42); }
-        .nav-link.disabled:hover svg { stroke: rgba(74, 59, 50, 0.35); }
+        .nav-link.disabled { color: rgba(245, 240, 230, 0.36); cursor: not-allowed; }
+        .nav-link.disabled svg { stroke: rgba(245, 240, 230, 0.32); }
+        .nav-link.disabled:hover { background: rgba(245, 240, 230, 0.04); color: rgba(245, 240, 230, 0.36); }
+        .nav-link.disabled:hover svg { stroke: rgba(245, 240, 230, 0.32); }
 
         .nav-hint {
             margin-right: auto;
             padding: 2px 7px;
             border-radius: 999px;
-            background: rgba(111, 78, 55, 0.10);
+            background: rgba(245, 240, 230, 0.14);
             font-size: 10px;
             font-weight: 600;
-            color: #8a7261;
+            color: rgba(245, 240, 230, 0.8);
         }
 
-        .sidebar-foot { border-top: 1px solid rgba(111, 78, 55, 0.14); padding: 14px; }
+        .sidebar-foot { border-top: 1px solid rgba(245, 240, 230, 0.14); padding: 14px; }
 
         .sidebar-user {
             display: flex;
@@ -173,13 +174,13 @@
             gap: 11px;
             padding: 10px;
             border-radius: 12px;
-            background: rgba(255, 255, 255, 0.66);
-            border: 1px solid rgba(111, 78, 55, 0.12);
+            background: rgba(245, 240, 230, 0.07);
+            border: 1px solid rgba(245, 240, 230, 0.12);
         }
 
         .sidebar-user-text { min-width: 0; }
-        .sidebar-user-name { font-size: 13px; font-weight: 700; color: var(--coffee-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .sidebar-user-mail { font-size: 11px; color: #8a7261; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sidebar-user-name { font-size: 13px; font-weight: 700; color: var(--cream); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sidebar-user-mail { font-size: 11px; color: rgba(245, 240, 230, 0.64); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .avatar {
             flex: 0 0 auto;
@@ -601,7 +602,7 @@
         }
 
         @media (min-width: 1200px) {
-            .kpis { grid-template-columns: repeat(4, 1fr); }
+            .kpis { grid-template-columns: repeat(3, 1fr); }
         }
     </style>
 </head>
@@ -770,19 +771,6 @@
                 </div>
                 <p id="stat-bookings" class="kpi-value">—</p>
                 <p class="kpi-note">در همه وضعیت‌ها</p>
-            </div>
-
-            <div class="kpi">
-                <div class="kpi-head">
-                    <p class="kpi-label">رزروهای در انتظار</p>
-                    <span class="kpi-icon alert">
-                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-                        </svg>
-                    </span>
-                </div>
-                <p id="stat-pending" class="kpi-value">—</p>
-                <p class="kpi-note">نیازمند تأیید میزبان</p>
             </div>
 
             <div class="kpi">
@@ -1188,13 +1176,8 @@
     }
 
     function renderKpis() {
-        const pending = bookings.filter(function (booking) {
-            return booking.status === 'pending';
-        }).length;
-
         setKpi('stat-users', usersLoaded ? users.length : null);
         setKpi('stat-bookings', bookingsLoaded ? bookings.length : null);
-        setKpi('stat-pending', bookingsLoaded ? pending : null);
         setKpi('stat-listings', listingsLoaded ? listings.length : null);
     }
 

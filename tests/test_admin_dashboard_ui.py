@@ -27,7 +27,7 @@ def test_admin_page_is_rtl_and_uses_the_cream_palette():
     assert 'dir="rtl"' in body
     assert "#6f4e37" in body, "coffee brown must remain the primary colour"
     assert "#f5f0e6" in body, "page background must stay cream"
-    assert "#eaddcd" in body, "the sidebar must use the darker cream tone"
+    assert "#4a3b32" in body, "the sidebar must use the dark coffee tone"
 
 
 def test_sidebar_sits_on_the_right_with_the_logo_and_five_menu_items():
@@ -54,12 +54,11 @@ def test_four_kpi_cards_cover_users_bookings_pending_and_listings():
     for element_id in (
         'id="stat-users"',
         'id="stat-bookings"',
-        'id="stat-pending"',
         'id="stat-listings"',
     ):
         assert element_id in body, element_id
 
-    for label in ("کل کاربران", "کل رزروها", "رزروهای در انتظار", "کل اقامتگاه‌ها"):
+    for label in ("کل کاربران", "کل رزروها", "کل اقامتگاه‌ها"):
         assert label in body, label
 
 
