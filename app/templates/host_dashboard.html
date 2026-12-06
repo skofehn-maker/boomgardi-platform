@@ -1219,7 +1219,7 @@
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem('token_type');
         localStorage.removeItem(USER_KEY);
-        window.location.replace('/');
+        window.location.replace('/login');
     }
 
     function renderListing(listing) {
@@ -1717,14 +1717,7 @@
     };
 
     function bookingRow(booking) {
-        const actions = booking.status === 'pending'
-            ? '<div class="inbox-actions">'
-                + '<button class="mini-btn primary" type="button" data-booking-action="confirm" data-id="'
-                + escapeHtml(booking.id) + '">تأیید</button>'
-                + '<button class="mini-btn" type="button" data-booking-action="cancel" data-id="'
-                + escapeHtml(booking.id) + '">لغو</button>'
-                + '</div>'
-            : '<span class="room-empty">—</span>';
+        const actions = '<span class="room-empty">—</span>';
 
         return '<tr>'
             + '<td>'

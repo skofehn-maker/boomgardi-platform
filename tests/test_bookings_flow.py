@@ -427,7 +427,7 @@ def test_admin_and_profile_pages_clear_the_token_on_logout():
                 response = await client.get(path)
                 assert response.status_code == 200, response.text
                 assert "localStorage.removeItem" in response.text, path
-                assert "location.replace('/')" in response.text, path
+                assert "location.replace('/login')" in response.text, path
 
     asyncio.run(scenario())
 

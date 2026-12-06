@@ -1019,7 +1019,7 @@
     // Explicit logout: back to the public homepage.
     function logout() {
         clearSession();
-        window.location.replace('/');
+        window.location.replace('/login');
     }
 
     const token = localStorage.getItem(STORAGE_KEY);

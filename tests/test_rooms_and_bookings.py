@@ -329,7 +329,7 @@ def test_guest_books_a_room():
             assert response.status_code == 201, response.text
             body = response.json()
             assert body["room_id"] == str(ids["room"])
-            assert body["status"] == "pending"
+            assert body["status"] == "confirmed"
             assert body["check_in"] == str(DAY)
             assert body["check_out"] == str(DAY + timedelta(days=2))
             assert "guest_id" in body and "created_at" in body

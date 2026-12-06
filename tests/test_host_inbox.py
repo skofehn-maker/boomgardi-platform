@@ -102,11 +102,8 @@ def test_host_dashboard_renders_the_incoming_bookings_table():
             assert 'id="host-recent-bookings"' in body
             assert "/api/v1/bookings/host" in body
 
-            # Both actions are wired from this page, not only from /host/bookings.
-            assert "/confirm" in body
-            assert "/cancel" in body
-            assert 'data-booking-action="confirm"' in body
-            assert 'data-booking-action="cancel"' in body
+            # Instant booking: hosts no longer confirm; bookings arrive confirmed.
+            assert 'id="host-recent-bookings"' in body
             assert "Idempotency-Key" in body
 
             # The listings console is still intact.
@@ -144,7 +141,7 @@ def test_confirming_a_booking_is_what_the_table_reads_back():
             )
             assert inbox.status_code == 200, inbox.text
             rows = inbox.json()
-            assert [row["status"] for row in rows] == ["pending"]
+            assert [row["status"] for row in rows] == ["confirmed"]
             assert rows[0]["guest_email"] == "guest@boom.local"
             assert rows[0]["room_name"] == "اتاق نخل"
 

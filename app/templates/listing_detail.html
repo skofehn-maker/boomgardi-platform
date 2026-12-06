@@ -729,7 +729,7 @@
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
         localStorage.removeItem('token_type');
-        window.location.replace('/');
+        window.location.replace('/login');
     });
 
     const listingId = window.location.pathname.split('/').filter(Boolean).pop();
@@ -1083,43 +1083,20 @@
 
         setLoading(true);
         try {
-            const response = await fetch('/api/v1/bookings', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token,
-                    'Idempotency-Key': makeIdempotencyKey()
-                },
-                body: JSON.stringify({ room_id: roomId, check_in: checkIn, check_out: checkOut })
+            const availResponse = await fetch('/api/v1/bookings/check-availability?room_id=' + encodeURIComponent(roomId)
+                + '&check_in=' + encodeURIComponent(checkIn) + '&check_out=' + encodeURIComponent(checkOut), {
+                headers: { Accept: 'application/json' }
             });
+            const availPayload = await availResponse.json().catch(function () { return null; });
 
-            const payload = await response.json().catch(function () { return null; });
-
-            if (response.status === 401) {
-                showError('نشست شما منقضی شده است؛ دوباره وارد شوید.', true);
-                return;
-            }
-            if (!response.ok) {
-                showError(readError(payload) || 'ثبت رزرو انجام نشد. دوباره تلاش کنید.');
+            if (!availResponse.ok || !(availPayload && (availPayload.available || availPayload.is_available))) {
+                showError('این اتاق در تاریخ انتخابی رزرو شده است.');
                 return;
             }
 
-            const room = selectedRoom();
-            document.getElementById('success-room').textContent = room ? room.name : '—';
-            document.getElementById('success-check-in').textContent = formatStay(payload.check_in);
-            document.getElementById('success-check-out').textContent = formatStay(payload.check_out);
-            document.getElementById('success-id').textContent = payload.id || '—';
-            document.getElementById('success-status').textContent =
-                BOOKING_STATUS_LABELS[payload.status] || payload.status || '—';
-
-            successCard.classList.remove('hidden');
-            successCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            form.reset();
-            checkInInput.removeAttribute('data-iso');
-            checkOutInput.removeAttribute('data-iso');
-            checkInPicker.close();
-            checkOutPicker.close();
-            staySummary.classList.add('hidden');
+            window.location.href = '/payment/' + encodeURIComponent(roomId)
+                + '?check_in=' + encodeURIComponent(checkIn)
+                + '&check_out=' + encodeURIComponent(checkOut);
         } catch (error) {
             showError('ارتباط با سرور برقرار نشد. اتصال خود را بررسی کنید.');
         } finally {

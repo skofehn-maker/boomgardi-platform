@@ -112,7 +112,7 @@ async def create_booking(
         guest_id=current_user.id,
         check_in=payload.check_in,
         check_out=payload.check_out,
-        status="pending",
+        status="confirmed",
         idempotency_key=idempotency_key,
     )
     db.add(booking)
@@ -138,6 +138,34 @@ async def create_booking(
         payload.check_in, payload.check_out, room.price_per_night
     )
     return booking
+
+
+@router.get(
+    "/check-availability",
+    summary="Check whether a room is free for a date range",
+)
+async def check_availability(
+    room_id: uuid.UUID,
+    check_in: date,
+    check_out: date,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Return whether the room has no blocking booking for the given range."""
+    if check_out <= check_in:
+        return {"available": False, "is_available": False}
+
+    conflict = await db.scalar(
+        select(Booking.id)
+        .where(
+            Booking.room_id == room_id,
+            Booking.status.in_(BLOCKING_STATUSES),
+            Booking.check_in < check_out,
+            Booking.check_out > check_in,
+        )
+        .limit(1)
+    )
+    available = conflict is None
+    return {"available": available, "is_available": available}
 
 
 @router.get(

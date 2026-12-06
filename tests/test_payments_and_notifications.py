@@ -329,7 +329,7 @@ def test_payment_page_is_served_and_shows_the_pay_button():
             assert response.status_code == 200, response.text
             body = response.text
 
-            assert "پرداخت آنلاین" in body
+            assert "پرداخت و نهایی‌سازی" in body
             assert "/api/v1/bookings/" in body
             assert "Idempotency-Key" in body
             assert "Coffee" not in body  # no stray placeholder copy
