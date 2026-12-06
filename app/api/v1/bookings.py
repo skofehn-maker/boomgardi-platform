@@ -469,6 +469,25 @@ async def pay_booking(
         )
 
     if booking.status != "confirmed":
+        # Strict double-booking guard: before confirming, make sure no other
+        # confirmed booking already holds this room for the same dates.
+        conflict = await db.scalar(
+            select(Booking.id)
+            .where(
+                Booking.room_id == booking.room_id,
+                Booking.id != booking.id,
+                Booking.status == "confirmed",
+                Booking.check_in < booking.check_out,
+                Booking.check_out > booking.check_in,
+            )
+            .limit(1)
+        )
+        if conflict is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="این اتاق در تاریخ انتخابی قبلاً رزرو شده است.",
+            )
+
         booking.status = "confirmed"
         listing = await _listing_for(db, booking)
         title = listing.title if listing is not None else "اقامتگاه"

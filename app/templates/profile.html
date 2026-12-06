@@ -651,6 +651,13 @@
     <nav class="nav" aria-label="ناوبری">
         <p class="nav-caption">منوی اصلی</p>
 
+        <a href="/" class="nav-link">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12 12 3l9.75 9M4.5 9.75v9a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-9"/>
+            </svg>
+            صفحه اصلی
+        </a>
+
         <a href="#profile-edit-modal" id="nav-profile-edit" class="nav-link">
             <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0"/>
@@ -668,6 +675,12 @@
     </nav>
 
     <div class="sidebar-foot">
+        <button type="button" class="nav-link" onclick="signOut()" style="width:100%;margin-bottom:10px;">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/>
+            </svg>
+            خروج
+        </button>
         <div class="sidebar-user">
             <div id="sidebar-avatar" class="avatar">؟</div>
             <div class="sidebar-user-text">
@@ -803,6 +816,7 @@
                 <a href="/profile/bookings" class="mini-btn">همه رزروها</a>
             </div>
 
+            <div id="booking-action-alert" class="hidden" role="alert" style="margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fdecea;color:#9a2f2f;font-size:13px;"></div>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -1411,6 +1425,18 @@
             ? '/api/v1/bookings/' + encodeURIComponent(id) + '/pay'
             : '/api/v1/bookings/' + encodeURIComponent(id) + '/cancel';
 
+        const alertBox = document.getElementById('booking-action-alert');
+        function showAlert(message, ok) {
+            if (!alertBox) { return; }
+            alertBox.textContent = message;
+            alertBox.style.background = ok ? '#e7f3ea' : '#fdecea';
+            alertBox.style.color = ok ? '#2f6b3a' : '#9a2f2f';
+            alertBox.classList.remove('hidden');
+        }
+        function hideAlert() {
+            if (alertBox) { alertBox.classList.add('hidden'); }
+        }
+
         try {
             const response = await fetch(endpoint, {
                 method: 'PATCH',
@@ -1424,10 +1450,36 @@
                 return;
             }
             if (!response.ok) {
-                // ignore; refresh anyway
+                let message = 'عملیات انجام نشد. دوباره تلاش کنید.';
+                try {
+                    const body = await response.json();
+                    if (body && body.detail) { message = body.detail; }
+                } catch (error) { /* keep generic */ }
+                showAlert(message, false);
+                btn.disabled = false;
+                return;
             }
+
+            const data = await response.json();
+            if (action === 'pay') {
+                // Update the local booking to confirmed and reflect it in the UI.
+                const idx = myBookings.findIndex(function (b) { return b.id === id; });
+                if (idx !== -1) {
+                    myBookings[idx].status = 'confirmed';
+                }
+                showAlert('پرداخت با موفقیت انجام شد. رزرو شما قطعی است.', true);
+            } else {
+                const idx = myBookings.findIndex(function (b) { return b.id === id; });
+                if (idx !== -1) {
+                    myBookings[idx].status = (data && data.status) ? data.status : 'cancelled';
+                }
+            }
+            renderBookings();
+            renderKpis();
         } catch (error) {
-            // ignore; refresh anyway
+            showAlert('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.', false);
+            btn.disabled = false;
+            return;
         }
 
         loadBookings();

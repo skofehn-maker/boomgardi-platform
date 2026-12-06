@@ -274,7 +274,7 @@ async def _html(path: str) -> str:
 def test_host_shell_lists_only_host_sections():
     body = asyncio.run(_html("/host"))
 
-    for label in ("داشبورد", "اقامتگاه‌های من", "رزروهای من", "تنظیمات"):
+    for label in ("داشبورد", "اقامتگاه‌های من", "رزروها", "صفحه اصلی", "خروج"):
         assert label in body, label
 
     # No admin surface leaks into the host shell.
