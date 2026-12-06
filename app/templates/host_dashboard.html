@@ -976,6 +976,15 @@
                             <textarea id="description" name="description" maxlength="2000"
                                       placeholder="امکانات، فضای اقامتگاه و تجربه‌ای که به مهمان می‌دهید…"></textarea>
                         </div>
+
+                        <div class="field span-2">
+                            <label class="field-label" for="image-urls">
+                                آدرس تصاویر
+                                <span class="field-hint">(هر خط یک آدرس)</span>
+                            </label>
+                            <textarea id="image-urls" name="image_urls" rows="3"
+                                      placeholder="example.com/1.jpg\nexample.com/2.jpg"></textarea>
+                        </div>
                     </div>
 
                     <div class="actions">
@@ -1243,6 +1252,8 @@
         const city = document.getElementById('city').value.trim();
         const address = document.getElementById('address').value.trim();
         const description = document.getElementById('description').value.trim();
+        const imageUrls = document.getElementById('image-urls').value
+            .split('\n').map(function (line) { return line.trim(); }).filter(Boolean);
 
         if (!title || !city || !address) {
             showError('عنوان، شهر و نشانی اقامتگاه الزامی است.');
@@ -1262,7 +1273,8 @@
                     title: title,
                     city: city,
                     address: address,
-                    description: description ? description : null
+                    description: description ? description : null,
+                    image_urls: imageUrls
                 })
             });
 
@@ -1408,6 +1420,13 @@
             + '<td>'
             + '<p class="listing-title">' + escapeHtml(listing.title) + '</p>'
             + '<p class="listing-meta">' + escapeHtml(listing.city) + ' · ' + escapeHtml(formatDate(listing.created_at)) + '</p>'
+            + (Array.isArray(listing.images) && listing.images.length
+                ? '<div class="listing-gallery" style="display:flex;gap:6px;margin-top:6px;">'
+                  + listing.images.map(function (img) {
+                      return '<img src="' + escapeHtml(img.image_url || img) + '" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #d7ccc8;">';
+                  }).join('')
+                  + '</div>'
+                : '')
             + '</td>'
             + '<td><div class="listing-rooms">' + roomChips(listing.rooms) + '</div></td>'
             + '<td>' + statusChip(listing.status) + '</td>'

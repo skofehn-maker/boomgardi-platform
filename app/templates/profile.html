@@ -1583,16 +1583,25 @@
         body.appendChild(price);
         body.appendChild(badge);
 
-        if (!history && status === 'pending') {
+        if (!history && (status === 'pending' || status === 'confirmed')) {
             const actions = document.createElement('div');
             actions.className = 'booking-card-actions';
-            const payBtn = document.createElement('button');
-            payBtn.type = 'button';
-            payBtn.className = 'mini-btn primary';
-            payBtn.setAttribute('data-action', 'pay');
-            payBtn.setAttribute('data-id', booking.id);
-            payBtn.textContent = 'پرداخت';
-            actions.appendChild(payBtn);
+            if (status === 'pending') {
+                const payBtn = document.createElement('button');
+                payBtn.type = 'button';
+                payBtn.className = 'mini-btn primary';
+                payBtn.setAttribute('data-action', 'pay');
+                payBtn.setAttribute('data-id', booking.id);
+                payBtn.textContent = 'پرداخت';
+                actions.appendChild(payBtn);
+            }
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'mini-btn';
+            cancelBtn.setAttribute('data-action', 'cancel');
+            cancelBtn.setAttribute('data-id', booking.id);
+            cancelBtn.textContent = 'لغو رزرو';
+            actions.appendChild(cancelBtn);
             body.appendChild(actions);
         }
 

@@ -143,6 +143,7 @@
             payButton.disabled = true;
             spinner.classList.remove('hidden');
             try {
+                // POST /api/v1/bookings/
                 const response = await fetch('/api/v1/bookings', {
                     method: 'POST',
                     headers: {

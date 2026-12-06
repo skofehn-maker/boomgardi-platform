@@ -60,6 +60,12 @@ class Listing(Base):
         lazy="selectin",
     )
 
+    images: Mapped[list["ListingImage"]] = relationship(
+        back_populates="listing",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+
     def __repr__(self) -> str:  # pragma: no cover - debugging helper
         return f"<Listing id={self.id} title={self.title!r} status={self.status!r}>"
 
@@ -92,3 +98,20 @@ class Room(Base):
 
     def __repr__(self) -> str:  # pragma: no cover - debugging helper
         return f"<Room id={self.id} name={self.name!r} capacity={self.capacity}>"
+
+
+class ListingImage(Base):
+    """An image URL attached to a listing (multi-image gallery)."""
+
+    __tablename__ = "listing_images"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    listing_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("listings.id", ondelete="CASCADE"), index=True
+    )
+    image_url: Mapped[str] = mapped_column(String(1024))
+
+    listing: Mapped["Listing"] = relationship(back_populates="images", lazy="selectin")
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging helper
+        return f"<ListingImage id={self.id} listing={self.listing_id}>"

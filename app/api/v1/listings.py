@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin, get_current_user
 from app.core.database import get_db
-from app.models.listing import Listing, Room
+from app.models.listing import Listing, ListingImage, Room
 from app.models.user import User
 from app.schemas.listing import (
     ListingCreate,
@@ -67,13 +67,21 @@ async def create_listing(
     if existing is not None:
         return await _load_listing(db, existing.id)
 
+    payload_data = payload.model_dump()
+    image_urls = payload_data.pop("image_urls", []) or []
+
     listing = Listing(
         host_id=current_user.id,
         idempotency_key=idempotency_key,
         status="draft",
-        **payload.model_dump(),
+        **payload_data,
     )
     db.add(listing)
+    await db.flush()
+
+    for image_url in image_urls:
+        if image_url:
+            db.add(ListingImage(listing_id=listing.id, image_url=image_url))
 
     try:
         await db.commit()
