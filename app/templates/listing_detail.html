@@ -752,6 +752,7 @@
     const successCard = document.getElementById('booking-success');
 
     let rooms = [];
+    const bookedDateSet = new Set();
 
     function escapeHtml(value) {
         return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, function (char) {
@@ -902,6 +903,9 @@
             rooms = Array.isArray(listing.rooms) ? listing.rooms : [];
             renderRooms(rooms);
 
+            if (rooms.length) {
+                loadBookedDates(roomSelect.value);
+            }
 
             pageLoading.classList.add('hidden');
             pageBody.classList.remove('hidden');
@@ -958,7 +962,7 @@
                 const classes = ['cal-day'];
                 if (dayIso === selected) { classes.push('is-selected'); }
                 if (dayIso === todayIso) { classes.push('is-today'); }
-                const disabled = min && dayIso < min;
+                const disabled = (min && dayIso < min) || bookedDateSet.has(dayIso);
 
                 html += '<button type="button" class="' + classes.join(' ') + '"'
                     + ' data-iso="' + dayIso + '"'
@@ -1028,7 +1032,7 @@
             if (event.key === 'Escape') { close(); }
         });
 
-        return { open: open, close: close, iso: currentIso };
+        return { open: open, close: close, iso: currentIso, refresh: render };
     }
 
     const todayIsoValue = JalaliDate.todayIso();
@@ -1051,7 +1055,34 @@
         }
     });
 
-    [checkInInput, checkOutInput, roomSelect].forEach(function (element) {
+    async function loadBookedDates(roomId) {
+        bookedDateSet.clear();
+        if (!roomId) {
+            if (checkInPicker && checkInPicker.refresh) { checkInPicker.refresh(); }
+            if (checkOutPicker && checkOutPicker.refresh) { checkOutPicker.refresh(); }
+            return;
+        }
+        try {
+            const response = await fetch('/api/v1/rooms/' + encodeURIComponent(roomId) + '/booked-dates', { headers: { Accept: 'application/json' } });
+            if (!response.ok) { return; }
+            const payload = await response.json();
+            const dates = Array.isArray(payload) ? payload
+                : (Array.isArray(payload.booked_dates) ? payload.booked_dates
+                : (Array.isArray(payload.dates) ? payload.dates : []));
+            dates.forEach(function (d) { bookedDateSet.add(String(d)); });
+        } catch (error) {
+            // ignore; keep picker usable
+        }
+        if (checkInPicker && checkInPicker.refresh) { checkInPicker.refresh(); }
+        if (checkOutPicker && checkOutPicker.refresh) { checkOutPicker.refresh(); }
+    }
+
+    roomSelect.addEventListener('change', function () {
+        updateStaySummary();
+        loadBookedDates(roomSelect.value);
+    });
+
+    [checkInInput, checkOutInput].forEach(function (element) {
         element.addEventListener('change', updateStaySummary);
     });
 
