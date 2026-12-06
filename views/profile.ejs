@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروفایل من | بومگردی</title>
+    <style>
+        :root {
+            --coffee: #6f4e37;
+            --coffee-deep: #4a3b32;
+            --cream: #f5f0e6;
+            --line: #e6dccd;
+            --card-line: #efe4d6;
+            --surface: #ffffff;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--cream);
+            color: var(--coffee-deep);
+            font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font-family: inherit; }
+        svg { display: block; }
+        p, h1, h2, h3 { margin: 0; }
+        dl, dd, dt { margin: 0; }
+
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .translate-x-full { transform: translateX(100%); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        /* ================= Sidebar (right, RTL) ================= */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 30;
+            background: rgba(74, 59, 50, 0.45);
+            backdrop-filter: blur(2px);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            z-index: 40;
+            width: 272px;
+            display: flex;
+            flex-direction: column;
+            background: var(--coffee-deep);
+            color: var(--cream);
+            border-left: 1px solid rgba(245, 240, 230, 0.12);
+            box-shadow: -16px 0 40px rgba(0, 0, 0, 0.24);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-head {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            height: 72px;
+            padding: 0 18px;
+            border-bottom: 1px solid rgba(245, 240, 230, 0.14);
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: var(--coffee);
+            border: 1px solid rgba(245, 240, 230, 0.16);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+        }
+
+        .brand-logo svg { width: 20px; height: 20px; stroke: var(--cream); fill: none; }
+
+        .brand-name { display: block; font-size: 16px; font-weight: 800; color: var(--cream); }
+        .brand-note { display: block; font-size: 11px; color: rgba(245, 240, 230, 0.68); margin-top: 3px; }
+
+        .sidebar-close {
+            margin-right: auto;
+            padding: 6px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: rgba(245, 240, 230, 0.78);
+            cursor: pointer;
+        }
+
+        .sidebar-close:hover { background: rgba(245, 240, 230, 0.12); }
+        .sidebar-close svg { width: 18px; height: 18px; stroke: currentColor; fill: none; }
+
+        .nav { flex: 1; overflow-y: auto; padding: 18px 12px; }
+
+        .nav-caption {
+            padding: 0 12px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(245, 240, 230, 0.55);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 12px;
+            margin-bottom: 5px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: rgba(245, 240, 230, 0.78);
+            transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .nav-link svg { width: 19px; height: 19px; stroke: rgba(245, 240, 230, 0.78); fill: none; }
+        .nav-link:hover { background: rgba(245, 240, 230, 0.10); color: var(--cream); }
+        .nav-link:hover svg { stroke: var(--cream); }
+
+        .nav-link.active {
+            background: var(--coffee);
+            color: #ffffff;
+            box-shadow: inset 0 0 0 1px rgba(245, 240, 230, 0.16), 0 8px 20px rgba(0, 0, 0, 0.26);
+        }
+
+        .nav-link.active svg { stroke: #ffffff; }
+
+        .sidebar-foot { border-top: 1px solid rgba(245, 240, 230, 0.14); padding: 14px; }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(245, 240, 230, 0.07);
+            border: 1px solid rgba(245, 240, 230, 0.12);
+        }
+
+        .sidebar-user-text { min-width: 0; }
+        .sidebar-user-name { font-size: 13px; font-weight: 700; color: var(--cream); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sidebar-user-mail { font-size: 11px; color: rgba(245, 240, 230, 0.64); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .avatar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--coffee);
+            color: var(--cream);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* ================= Layout ================= */
+        .main { min-height: 100vh; display: flex; flex-direction: column; background: var(--cream); transition: margin 0.2s ease; }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255, 253, 249, 0.94);
+            backdrop-filter: blur(10px);
+        }
+
+        .topbar-inner { display: flex; align-items: center; gap: 12px; height: 72px; padding: 0 20px; }
+
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--coffee);
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .icon-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; }
+        .icon-btn:hover { background: var(--cream); color: var(--coffee-deep); }
+        .burger { display: flex; }
+
+        .topbar-titles { min-width: 0; }
+        .topbar-crumb { font-size: 11px; color: #8a7261; }
+        .topbar-title { font-size: 14px; font-weight: 700; margin-top: 2px; color: #3e2723; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .topbar-actions { margin-right: auto; display: flex; align-items: center; gap: 8px; }
+
+        .search-wrap { position: relative; display: none; }
+        .search-wrap > svg {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            width: 15px;
+            height: 15px;
+            stroke: #8a7261;
+            fill: none;
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 150px;
+            padding: 9px 35px 9px 12px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: #fffdf9;
+            color: var(--coffee-deep);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .search-input::placeholder { color: rgba(74, 59, 50, 0.45); }
+        .search-input:focus { border-color: var(--coffee); background: #ffffff; box-shadow: 0 0 0 4px rgba(111, 78, 55, 0.13); }
+
+        .bell-wrap { position: relative; }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-right: 10px;
+            border-right: 1px solid var(--line);
+        }
+
+        .topbar-user-text { display: none; line-height: 1.3; }
+        .topbar-user-name { font-size: 12px; font-weight: 700; color: #3e2723; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .topbar-user-role { font-size: 11px; color: #8a7261; margin-top: 1px; }
+
+        .content { flex: 1; padding: 24px 20px 36px; }
+
+        /* ================= Buttons ================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            background: var(--coffee);
+            color: var(--cream);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(111, 78, 55, 0.24);
+            transition: background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+        .btn:hover { background: var(--coffee-deep); }
+        .btn:focus-visible { outline: 3px solid rgba(111, 78, 55, 0.4); outline-offset: 2px; }
+        .btn:disabled { opacity: 0.65; cursor: not-allowed; box-shadow: none; }
+
+        .mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fffdf9;
+            color: var(--coffee);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .mini-btn:hover { border-color: var(--coffee); background: var(--cream); color: var(--coffee-deep); }
+        .mini-btn.primary { background: var(--coffee); border-color: transparent; color: var(--cream); }
+        .mini-btn.primary:hover { background: var(--coffee-deep); color: var(--cream); }
+
+        /* ================= Identity ================= */
+        .identity {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            padding: 24px;
+            color: var(--cream);
+            background: linear-gradient(135deg, #3e2723 0%, #4a3b32 56%, #6f4e37 100%);
+            box-shadow: 0 18px 40px rgba(62, 39, 35, 0.26);
+            margin-bottom: 20px;
+        }
+
+        .identity::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            bottom: -120px;
+            left: -40px;
+            border-radius: 50%;
+            background: rgba(245, 240, 230, 0.10);
+            filter: blur(40px);
+            pointer-events: none;
+        }
+
+        .identity-inner { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+
+        .identity-avatar {
+            width: 72px;
+            height: 72px;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 18px;
+            background: rgba(245, 240, 230, 0.16);
+            border: 1px solid rgba(245, 240, 230, 0.32);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .identity-main { min-width: 0; }
+        .identity-name { font-size: 20px; font-weight: 800; color: var(--cream); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .identity-mail { margin-top: 5px; font-size: 13px; color: rgba(245, 240, 230, 0.82); overflow: hidden; text-overflow: ellipsis; }
+
+        .chips { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        .chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--cream);
+            background: rgba(245, 240, 230, 0.18);
+            border: 1px solid rgba(245, 240, 230, 0.3);
+        }
+
+        .chip-soft { background: rgba(245, 240, 230, 0.09); border-color: rgba(245, 240, 230, 0.2); color: rgba(245, 240, 230, 0.9); }
+
+        .identity-actions { margin-right: auto; display: flex; align-items: center; gap: 8px; }
+
+        .identity-actions .btn { background: rgba(245, 240, 230, 0.16); border-color: rgba(245, 240, 230, 0.34); box-shadow: none; }
+        .identity-actions .btn:hover { background: rgba(245, 240, 230, 0.26); }
+
+        /* ================= KPI cards ================= */
+        .kpis { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 22px; }
+
+        .kpi {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--card-line);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 12px 28px rgba(74, 59, 50, 0.07);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi::after {
+            content: "";
+            position: absolute;
+            inset: auto 18px 0;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            background: linear-gradient(90deg, var(--coffee), #c8a882);
+            opacity: 0.55;
+        }
+
+        .kpi:hover { transform: translateY(-2px); box-shadow: 0 18px 34px rgba(74, 59, 50, 0.11); }
+
+        .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--coffee); }
+
+        .kpi-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--cream);
+            border: 1px solid #eadfd0;
+            color: var(--coffee);
+        }
+
+        .kpi-icon svg { width: 19px; height: 19px; stroke: currentColor; fill: none; }
+        .kpi-icon.warm { background: #f7ecdd; color: #8a5a34; }
+        .kpi-icon.green { background: #eff4ea; color: #4f6b3a; }
+
+        .kpi-value { margin-top: 14px; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; color: var(--coffee-deep); line-height: 1.15; font-variant-numeric: tabular-nums; }
+        .kpi-note { margin-top: 5px; font-size: 11.5px; color: #8a7261; }
+
+        /* ================= Panels & tables ================= */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--card-line);
+            border-radius: 18px;
+            box-shadow: 0 12px 28px rgba(74, 59, 50, 0.06);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .panel-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 16px 18px;
+            border-bottom: 1px solid #f0e5d6;
+        }
+
+        .panel-title { font-size: 15px; font-weight: 700; color: #3e2723; }
+        .panel-sub { margin-top: 3px; font-size: 12px; color: #8a7261; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; min-width: 700px; border-collapse: collapse; text-align: right; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+
+        thead th {
+            padding: 11px 18px;
+            background: #faf5ea;
+            border-bottom: 1px solid var(--card-line);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--coffee);
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 13px 18px;
+            border-bottom: 1px solid #f3ebdf;
+            vertical-align: middle;
+            color: var(--coffee-deep);
+        }
+
+        tbody tr:last-child td { border-bottom: 0; }
+        tbody tr:hover { background: #fdfaf3; }
+
+        .table-empty { padding: 30px 18px !important; text-align: center; font-size: 13px; color: #8a7261; }
+
+        .booking-title { font-size: 13.5px; font-weight: 700; color: #3e2723; }
+        .booking-sub { margin-top: 3px; font-size: 11.5px; color: #8a7261; }
+        .booking-dates { font-size: 12.5px; color: var(--coffee-deep); white-space: nowrap; }
+        .booking-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--cream);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--coffee-deep);
+            white-space: nowrap;
+        }
+
+        .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--coffee); }
+        .badge-pending { background: #fdf4e6; border-color: #ecdcc4; color: #8a5a34; }
+        .badge-pending::before { background: #8a5a34; }
+        .badge-confirmed { background: #eff4ea; border-color: #dbe6d1; color: #4f6b3a; }
+        .badge-confirmed::before { background: #4f6b3a; }
+        .badge-cancelled { background: #f4ede3; color: #8a4b2f; }
+        .badge-cancelled::before { background: #b08968; }
+
+        .panel-foot { padding: 11px 18px; border-top: 1px solid #f0e5d6; font-size: 12px; color: #8a7261; }
+
+        /* ================= Details ================= */
+        .grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 20px; }
+
+        .rows { display: block; }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 18px;
+            border-bottom: 1px solid #f3ebdf;
+        }
+
+        .row:last-child { border-bottom: 0; }
+        .row dt { font-size: 13px; color: #8a7261; }
+        .row dd { font-size: 13px; font-weight: 600; color: #3e2723; }
+        .row dd.mono { font-size: 11.5px; font-weight: 500; color: #8a7261; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .quick { padding: 18px; }
+        .quick-list { margin-top: 14px; display: grid; gap: 8px; }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fffdf9;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--coffee-deep);
+            transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .quick-link:hover { border-color: var(--coffee); background: var(--cream); color: var(--coffee); }
+        .quick-link .label { display: flex; align-items: center; gap: 8px; }
+        .quick-link svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+        .quick-link .arrow { color: var(--coffee); }
+
+        .quick-link.danger { border-color: var(--line); background: #f7ece3; color: #8a4b2f; width: 100%; font-family: inherit; cursor: pointer; text-align: right; }
+        .quick-link.danger:hover { border-color: #c99a7d; background: #f2e0d3; color: #6d3a22; }
+
+        /* ================= Modal ================= */
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(74, 59, 50, 0.55);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 460px;
+            max-height: calc(100vh - 36px);
+            overflow-y: auto;
+            background: var(--surface);
+            border: 1px solid var(--card-line);
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.26);
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px;
+            border-bottom: 1px solid #f0e5d6;
+        }
+
+        .modal-title { font-size: 16px; font-weight: 800; color: #3e2723; }
+        .modal-sub { margin-top: 4px; font-size: 12px; color: #8a7261; }
+
+        .modal-close {
+            padding: 6px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--coffee);
+            cursor: pointer;
+        }
+
+        .modal-close:hover { background: var(--cream); }
+        .modal-close svg { width: 18px; height: 18px; stroke: currentColor; fill: none; }
+
+        .edit-fields { display: grid; gap: 14px; padding: 18px; }
+        .edit-field { display: grid; gap: 6px; }
+        .edit-label { font-size: 12.5px; font-weight: 600; color: #3e2723; }
+
+        .edit-input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fffdf9;
+            color: var(--coffee-deep);
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .edit-input:focus { border-color: var(--coffee); background: #ffffff; box-shadow: 0 0 0 4px rgba(111, 78, 55, 0.14); }
+
+        .edit-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .edit-note { font-size: 12px; color: #8a7261; line-height: 1.9; }
+        .edit-note.error { color: #8a4b2f; font-weight: 700; }
+        .edit-note.ok { color: #4f6b3a; font-weight: 600; }
+
+        .site-footer { margin-top: 8px; text-align: center; font-size: 11.5px; color: #8a7261; }
+
+        /* ================= Tabs & booking cards ================= */
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+        .tab { padding: 9px 14px; border: 1px solid var(--line); border-radius: 11px; background: #fffdf9; color: var(--coffee); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .tab.active { background: var(--coffee); color: var(--cream); border-color: transparent; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .booking-cards { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        .booking-card { background: var(--surface); border: 1px solid var(--card-line); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 28px rgba(74,59,50,0.06); }
+        .booking-card-media { height: 120px; background: linear-gradient(135deg,#6f4e37,#4a3b32); display:flex; align-items:center; justify-content:center; color: var(--cream); font-size: 28px; }
+        .booking-card-body { padding: 16px; display: grid; gap: 8px; }
+        .booking-card-title { font-size: 15px; font-weight: 700; color: #3e2723; }
+        .booking-card-meta { font-size: 12.5px; color: #8a7261; }
+        .booking-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
+        /* ================= Responsive ================= */
+        @media (min-width: 520px) {
+            .search-wrap { display: block; }
+            .search-input { width: 200px; }
+        }
+
+        @media (min-width: 640px) {
+            .content { padding: 26px 24px 40px; }
+            .topbar-inner { padding: 0 24px; }
+            .search-input { width: 240px; }
+            .topbar-user-text { display: block; }
+            .kpis { grid-template-columns: repeat(3, 1fr); }
+            .booking-cards { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .grid { grid-template-columns: 2fr 1fr; }
+            .sidebar { transform: none !important; }
+            .overlay { display: none !important; }
+            .main { margin-right: 272px; }
+            .burger { display: none; }
+        }
+    </style>
+    <link rel="stylesheet" href="/static/css/notifications.css">
+</head>
+<body>
+
+<div id="sidebar-overlay" class="overlay hidden"></div>
+
+<aside id="sidebar" class="sidebar translate-x-full" aria-label="منوی اصلی">
+    <div class="sidebar-head">
+        <a href="/profile" class="brand-logo">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.75 3.75 9v10.5a.75.75 0 0 0 .75.75h4.5V15a3 3 0 0 1 6 0v5.25h4.5a.75.75 0 0 0 .75-.75V9L12 3.75Z"/>
+            </svg>
+        </a>
+        <div>
+            <p class="brand-name">بومگردی</p>
+            <p class="brand-note">حساب کاربری</p>
+        </div>
+        <button id="sidebar-close" type="button" class="sidebar-close" aria-label="بستن منو">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+
+    <nav class="nav" aria-label="ناوبری">
+        <p class="nav-caption">منوی اصلی</p>
+
+        <a href="/" class="nav-link">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12 12 3l9.75 9M4.5 9.75v9a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-9"/>
+            </svg>
+            صفحه اصلی
+        </a>
+
+        <a href="/profile" class="nav-link active">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.25a7.5 7.5 0 0 1 15 0"/>
+            </svg>
+            پروفایل من
+        </a>
+
+        <a href="#profile-edit-modal" id="nav-profile-edit" class="nav-link">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.862 4.487Z"/>
+            </svg>
+            ویرایش پروفایل
+        </a>
+
+        <a href="/profile/bookings" class="nav-link">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/>
+            </svg>
+            رزروهای من
+        </a>
+
+        <a href="/host" id="nav-host-dashboard" class="nav-link hidden">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6Z"/>
+            </svg>
+            پنل میزبان
+        </a>
+
+    </nav>
+
+    <div class="sidebar-foot">
+        <button id="sidebar-logout-button" type="button" class="nav-link" style="width:100%;margin-bottom:10px;border:0;background:transparent;cursor:pointer;text-align:right;">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/>
+            </svg>
+            خروج
+        </button>
+        <div class="sidebar-user">
+            <div id="sidebar-avatar" class="avatar">؟</div>
+            <div class="sidebar-user-text">
+                <p id="sidebar-name" class="sidebar-user-name">کاربر بومگردی</p>
+                <p id="sidebar-email" class="sidebar-user-mail" dir="ltr">—</p>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button id="sidebar-open" type="button" class="icon-btn burger" aria-label="باز کردن منو">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5"/>
+                </svg>
+            </button>
+
+            <div class="topbar-titles">
+                <p class="topbar-crumb">حساب کاربری / پروفایل من</p>
+                <h1 class="topbar-title">داشبورد من</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <label class="search-wrap" for="topbar-search">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>
+                    </svg>
+                    <input id="topbar-search" class="search-input" type="search" placeholder="جستجوی رزرو…">
+                </label>
+
+                <div id="notification-bell" class="bell-wrap">
+                    <!-- Static fallback; notifications.js replaces it with the live dropdown. -->
+                    <button type="button" class="bell-btn" aria-label="اعلان‌ها" aria-haspopup="true">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="topbar-user">
+                    <div id="topbar-avatar" class="avatar">؟</div>
+                    <div class="topbar-user-text">
+                        <p id="topbar-name" class="topbar-user-name">در حال بارگذاری…</p>
+                        <p class="topbar-user-role">حساب کاربری</p>
+                    </div>
+                    <button id="logout-button" type="button" class="icon-btn" title="خروج" aria-label="خروج از حساب">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+
+        <!-- Identity card -->
+        <section class="identity">
+            <div class="identity-inner">
+                <div id="profile-avatar" class="identity-avatar">؟</div>
+                <div class="identity-main">
+                    <h1 id="profile-name" class="identity-name">در حال بارگذاری…</h1>
+                    <p id="profile-email" class="identity-mail" dir="ltr">—</p>
+                    <div class="chips">
+                        <span id="profile-role-badge" class="chip">—</span>
+                        <span class="chip chip-soft">حساب فعال</span>
+                    </div>
+                </div>
+                <div class="identity-actions">
+                    <button id="open-edit-profile" type="button" class="btn">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.862 4.487Z"/>
+                        </svg>
+                        ویرایش پروفایل
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI cards -->
+        <section class="kpis" aria-label="آمار رزروها">
+            <div class="kpi">
+                <div class="kpi-head">
+                    <p class="kpi-label">رزروهای من</p>
+                    <span class="kpi-icon">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/>
+                        </svg>
+                    </span>
+                </div>
+                <p id="stat-bookings" class="kpi-value">—</p>
+                <p class="kpi-note">در همه وضعیت‌ها</p>
+            </div>
+
+            <div class="kpi">
+                <div class="kpi-head">
+                    <p class="kpi-label">در انتظار</p>
+                    <span class="kpi-icon warm">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
+                    </span>
+                </div>
+                <p id="stat-pending" class="kpi-value">—</p>
+                <p class="kpi-note">منتظر تأیید میزبان یا پرداخت</p>
+            </div>
+
+            <div class="kpi">
+                <div class="kpi-head">
+                    <p class="kpi-label">تأییدشده</p>
+                    <span class="kpi-icon green">
+                        <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/>
+                        </svg>
+                    </span>
+                </div>
+                <p id="stat-confirmed" class="kpi-value">—</p>
+                <p class="kpi-note">رزروهای قطعی شما</p>
+            </div>
+        </section>
+
+        <div id="booking-action-alert" class="hidden" role="alert" style="margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fdecea;color:#9a2f2f;font-size:13px;"></div>
+
+        <!-- Tabs -->
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab active" data-tab="bookings">رزروهای من</button>
+            <button type="button" class="tab" data-tab="history">تاریخچه سفرها</button>
+            <button type="button" class="tab" data-tab="profile">ویرایش پروفایل</button>
+        </div>
+
+        <section id="tab-bookings" class="tab-panel active">
+            <div id="bookings-cards" class="booking-cards"></div>
+        </section>
+
+        <section id="tab-history" class="tab-panel">
+            <div id="history-cards" class="booking-cards"></div>
+        </section>
+
+        <section id="tab-profile" class="tab-panel">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">ویرایش پروفایل</h2>
+                        <p class="panel-sub">نام و گذرواژه حساب خود را تغییر دهید</p>
+                    </div>
+                </div>
+                <div class="quick" style="padding:18px;">
+                    <button id="tab-open-edit-profile" type="button" class="btn">باز کردن فرم ویرایش</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bookings (legacy table kept for compatibility) -->
+        <section id="profile-bookings" class="panel hidden">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">رزروهای من</h2>
+                    <p id="profile-bookings-caption" class="panel-sub">رزروهایی که با این حساب ثبت کرده‌اید</p>
+                </div>
+                <a href="/profile/bookings" class="mini-btn">همه رزروها</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">اقامتگاه</th>
+                            <th scope="col">تاریخ اقامت</th>
+                            <th scope="col">وضعیت</th>
+                            <th scope="col">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profile-bookings-body" aria-live="polite">
+                        <tr><td colspan="4" class="table-empty">در حال بارگذاری…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Details + quick links -->
+        <section class="grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">اطلاعات حساب</h2>
+                        <p class="panel-sub">مشخصات ثبت‌شده برای حساب کاربری شما</p>
+                    </div>
+                </div>
+                <dl class="rows">
+                    <div class="row">
+                        <dt>نام نمایشی</dt>
+                        <dd id="detail-name">—</dd>
+                    </div>
+                    <div class="row">
+                        <dt>ایمیل</dt>
+                        <dd id="detail-email" dir="ltr">—</dd>
+                    </div>
+                    <div class="row">
+                        <dt>نقش</dt>
+                        <dd id="detail-role">—</dd>
+                    </div>
+                    <div class="row">
+                        <dt>عضویت از</dt>
+                        <dd id="profile-joined">—</dd>
+                    </div>
+                    <div class="row">
+                        <dt>اعتبار نشست</dt>
+                        <dd id="stat-session">—</dd>
+                    </div>
+                    <div class="row">
+                        <dt>شناسه کاربر</dt>
+                        <dd id="detail-id" class="mono" dir="ltr">—</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="panel quick">
+                <h2 class="panel-title">دسترسی سریع</h2>
+                <p class="panel-sub">مسیرهای پرکاربرد سامانه</p>
+                <div class="quick-list">
+                    <a href="/host" id="quick-host-dashboard" class="quick-link hidden">
+                        <span class="label">
+                            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6Z"/>
+                            </svg>
+                            بازگشت به پنل میزبان
+                        </span>
+                        <span class="arrow" aria-hidden="true">←</span>
+                    </a>
+                    <a href="/" class="quick-link">
+                        <span class="label">
+                            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/>
+                            </svg>
+                            صفحه اصلی سایت
+                        </span>
+                        <span class="arrow" aria-hidden="true">←</span>
+                    </a>
+                    <button id="logout-button-secondary" type="button" class="quick-link danger">
+                        <span class="label">
+                            <svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/>
+                            </svg>
+                            خروج از حساب
+                        </span>
+                        <span class="arrow" aria-hidden="true">←</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <p class="site-footer">بومگردی — سامانه رزرو اقامتگاه‌های بومگردی © ۱۴۰۵</p>
+    </main>
+</div>
+
+<!-- Pay action template: cloned for each pending booking row. -->
+<template id="booking-action-pay">
+    <button type="button" class="mini-btn primary" data-action="pay">پرداخت</button>
+</template>
+
+<!-- Edit profile modal -->
+<div id="profile-edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-edit-title">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h2 id="profile-edit-title" class="modal-title">ویرایش پروفایل</h2>
+                <p class="modal-sub">نام نمایشی یا گذرواژه حساب خود را تغییر دهید</p>
+            </div>
+            <button id="edit-close" type="button" class="modal-close" aria-label="بستن پنجره">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form id="profile-edit-form" class="edit-fields" novalidate>
+            <label class="edit-field" for="edit-fullname">
+                <span class="edit-label">نام و نام خانوادگی</span>
+                <input id="edit-fullname" name="full_name" class="edit-input" type="text" maxlength="255" autocomplete="name">
+            </label>
+            <label class="edit-field" for="edit-password">
+                <span class="edit-label">گذرواژه جدید</span>
+                <input id="edit-password" name="password" class="edit-input" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="برای تغییر ندادن، خالی بگذارید">
+            </label>
+            <p class="edit-note">گذرواژه جدید باید دست‌کم ۸ نویسه باشد. ایمیل حساب قابل تغییر نیست.</p>
+            <div class="edit-actions">
+                <button id="edit-submit" class="btn" type="submit">ذخیره تغییرات</button>
+                <button id="edit-cancel" class="mini-btn" type="button">انصراف</button>
+                <span id="edit-message" class="edit-note" role="status" aria-live="polite"></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Review modal -->
+<div id="review-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <h2 id="review-modal-title" class="modal-title">ثبت نظر</h2>
+                <p id="review-modal-sub" class="modal-sub">تجربهٔ اقامت خود را با دیگران به اشتراک بگذارید.</p>
+            </div>
+            <button id="review-close" type="button" class="modal-close" aria-label="بستن پنجره">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form id="review-form" class="edit-fields" novalidate>
+            <input id="review-booking-id" type="hidden">
+            <label class="edit-field" for="review-rating">
+                <span class="edit-label">امتیاز شما</span>
+                <select id="review-rating" class="edit-input">
+                    <option value="5">۵ — عالی</option>
+                    <option value="4">۴ — خوب</option>
+                    <option value="3">۳ — متوسط</option>
+                    <option value="2">۲ — ضعیف</option>
+                    <option value="1">۱ — نامناسب</option>
+                </select>
+            </label>
+            <label class="edit-field" for="review-text">
+                <span class="edit-label">متن نظر</span>
+                <textarea id="review-text" class="edit-input" rows="4" maxlength="1000"
+                          placeholder="از اقامت، میزبان و امکانات بگویید…"></textarea>
+            </label>
+            <p class="edit-note">نظر شما در این مرورگر نگه داشته می‌شود و برای نمایش نمونه استفاده می‌شود.</p>
+            <div class="edit-actions">
+                <button id="review-submit" class="btn" type="submit">ثبت نظر</button>
+                <button id="review-cancel" class="mini-btn" type="button">انصراف</button>
+                <span id="review-message" class="edit-note" role="status" aria-live="polite"></span>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/js/jalali.js"></script>
+
+<script>
+(function () {
+    'use strict';
+
+    const STORAGE_KEY = 'access_token';
+    const USER_KEY = 'current_user';
+
+    function decodeToken(token) {
+        try {
+            const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            const padded = base64.padEnd(base64.length + (4 - (base64.length % 4)) % 4, '=');
+            const bytes = atob(padded).split('').map(function (char) {
+                return '%' + ('00' + char.charCodeAt(0).toString(16)).slice(-2);
+            }).join('');
+            return JSON.parse(decodeURIComponent(bytes));
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function clearSession() {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(USER_KEY);
+        localStorage.removeItem('token_type');
+    }
+
+    // No usable token: the login page is the helpful destination.
+    function signOut() {
+        clearSession();
+        window.location.replace('/login');
+    }
+
+    // Explicit logout: back to the public homepage.
+    function logout() {
+        clearSession();
+        window.location.replace('/login');
+    }
+
+    const token = localStorage.getItem(STORAGE_KEY);
+
+    // Role separation (ADR 0015): admins belong to the admin shell.
+    try {
+        const cachedRole = (JSON.parse(localStorage.getItem('current_user') || 'null') || {}).role;
+        if (cachedRole === 'admin') {
+            window.location.replace('/admin');
+        }
+    } catch (error) {
+        // A malformed cache falls through to the token checks below.
+    }
+    const claims = token ? decodeToken(token) : null;
+    if (!claims || !claims.exp || claims.exp * 1000 <= Date.now()) {
+        signOut();
+        return;
+    }
+
+    let storedUser = {};
+    try {
+        storedUser = JSON.parse(localStorage.getItem(USER_KEY) || '{}') || {};
+    } catch (error) {
+        storedUser = {};
+    }
+
+    const user = {
+        id: storedUser.id || claims.sub,
+        email: storedUser.email || claims.email || '',
+        full_name: storedUser.full_name || claims.name || '',
+        role: storedUser.role || claims.role || 'guest',
+        created_at: storedUser.created_at || null
+    };
+
+    const faDate = new Intl.DateTimeFormat('fa-IR', {
+        year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran'
+    });
+    const faDateTime = new Intl.DateTimeFormat('fa-IR', {
+        dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tehran'
+    });
+
+    function asDate(value) {
+        if (!value) { return null; }
+        const hasZone = /Z$|[+-]\d{2}:?\d{2}$/.test(value);
+        const date = new Date(hasZone ? value : value + 'Z');
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    const ROLE_LABELS = {
+        admin: 'مدیر سامانه',
+        host: 'میزبان',
+        guest: 'کاربر مهمان'
+    };
+
+    const roleLabel = ROLE_LABELS[user.role] || 'کاربر مهمان';
+    const displayName = user.full_name || (user.email ? user.email.split('@')[0] : 'کاربر بومگردی');
+    const initials = (displayName.trim().charAt(0) || '؟').toUpperCase();
+
+    document.getElementById('profile-avatar').textContent = initials;
+    document.getElementById('profile-name').textContent = displayName;
+    document.getElementById('profile-email').textContent = user.email || '—';
+    document.getElementById('profile-role-badge').textContent = roleLabel;
+    document.getElementById('detail-name').textContent = displayName;
+    document.getElementById('detail-email').textContent = user.email || '—';
+    document.getElementById('detail-role').textContent = roleLabel;
+    document.getElementById('detail-id').textContent = user.id || '—';
+
+    document.getElementById('topbar-name').textContent = displayName;
+    document.getElementById('topbar-avatar').textContent = initials;
+    document.getElementById('sidebar-name').textContent = displayName;
+    document.getElementById('sidebar-email').textContent = user.email || '—';
+    document.getElementById('sidebar-avatar').textContent = initials;
+
+    if (user.role === 'host') {
+        const navHost = document.getElementById('nav-host-dashboard');
+        const quickHost = document.getElementById('quick-host-dashboard');
+        if (navHost) { navHost.classList.remove('hidden'); }
+        if (quickHost) { quickHost.classList.remove('hidden'); }
+    }
+
+    const joined = asDate(user.created_at);
+    document.getElementById('profile-joined').textContent = joined ? faDate.format(joined) : '—';
+
+    const expiresAt = new Date(claims.exp * 1000);
+    document.getElementById('stat-session').textContent = faDateTime.format(expiresAt);
+
+    // --- Shell ------------------------------------------------------------
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+
+    function openSidebar() {
+        sidebar.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+    }
+    function closeSidebar() {
+        sidebar.classList.add('translate-x-full');
+        overlay.classList.add('hidden');
+    }
+    document.getElementById('sidebar-open').addEventListener('click', openSidebar);
+    document.getElementById('sidebar-close').addEventListener('click', closeSidebar);
+    overlay.addEventListener('click', closeSidebar);
+
+    document.getElementById('logout-button').addEventListener('click', logout);
+    document.getElementById('logout-button-secondary').addEventListener('click', logout);
+    document.getElementById('sidebar-logout-button').addEventListener('click', logout);
+
+    // --- Edit profile (modal) ----------------------------------------------
+    const editModal = document.getElementById('profile-edit-modal');
+    const editForm = document.getElementById('profile-edit-form');
+    const editName = document.getElementById('edit-fullname');
+    const editPassword = document.getElementById('edit-password');
+    const editSubmit = document.getElementById('edit-submit');
+    const editMessage = document.getElementById('edit-message');
+
+    editName.value = user.full_name || '';
+
+    function openEditModal() {
+        editMessage.textContent = '';
+        editMessage.classList.remove('error', 'ok');
+        editModal.classList.remove('hidden');
+        editName.focus();
+    }
+
+    function closeEditModal() {
+        editModal.classList.add('hidden');
+    }
+
+    document.getElementById('open-edit-profile').addEventListener('click', openEditModal);
+    document.getElementById('tab-open-edit-profile').addEventListener('click', openEditModal);
+    document.getElementById('nav-profile-edit').addEventListener('click', function (event) {
+        event.preventDefault();
+        closeSidebar();
+        openEditModal();
+    });
+    document.getElementById('edit-close').addEventListener('click', closeEditModal);
+    document.getElementById('edit-cancel').addEventListener('click', closeEditModal);
+    editModal.addEventListener('click', function (event) {
+        if (event.target === editModal) { closeEditModal(); }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !editModal.classList.contains('hidden')) {
+            closeEditModal();
+        }
+    });
+
+    function setEditMessage(text, state) {
+        editMessage.textContent = text;
+        editMessage.classList.remove('error', 'ok');
+        if (state) { editMessage.classList.add(state); }
+    }
+
+    function applyName(name) {
+        const shown = name || (user.email ? user.email.split('@')[0] : 'کاربر بومگردی');
+        document.getElementById('profile-name').textContent = shown;
+        document.getElementById('detail-name').textContent = shown;
+        document.getElementById('topbar-name').textContent = shown;
+        const letter = (shown.trim().charAt(0) || '؟').toUpperCase();
+        document.getElementById('profile-avatar').textContent = letter;
+        document.getElementById('topbar-avatar').textContent = letter;
+        document.getElementById('sidebar-avatar').textContent = letter;
+        document.getElementById('sidebar-name').textContent = shown;
+        user.full_name = name;
+
+        try {
+            const cached = JSON.parse(localStorage.getItem(USER_KEY) || '{}') || {};
+            cached.full_name = name;
+            localStorage.setItem(USER_KEY, JSON.stringify(cached));
+        } catch (error) {
+            // Storage unavailable: the API already holds the new name.
+        }
+    }
+
+    function editError(payload) {
+        if (!payload) {
+            return '';
+        }
+        if (typeof payload.detail === 'string') {
+            return payload.detail;
+        }
+        if (Array.isArray(payload.detail)) {
+            return payload.detail.map(function (item) {
+                return item && item.msg ? item.msg : 'مقدار وارد شده معتبر نیست';
+            }).join(' · ');
+        }
+        return '';
+    }
+
+    editForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        setEditMessage('', null);
+
+        const name = editName.value.trim();
+        const password = editPassword.value;
+        const payload = {};
+
+        if (name && name !== (user.full_name || '')) {
+            payload.full_name = name;
+        }
+        if (password) {
+            payload.password = password;
+        }
+
+        if (Object.keys(payload).length === 0) {
+            setEditMessage('تغییری برای ذخیره وجود ندارد.', 'error');
+            return;
+        }
+        if (password && password.length < 8) {
+            setEditMessage('گذرواژه جدید باید دست‌کم ۸ نویسه باشد.', 'error');
+            return;
+        }
+
+        editSubmit.disabled = true;
+        editSubmit.textContent = 'در حال ذخیره…';
+
+        try {
+            const response = await fetch('/api/v1/users/me', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token,
+                    'Idempotency-Key': makeIdempotencyKey()
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.status === 401) {
+                signOut();
+                return;
+            }
+
+            if (!response.ok) {
+                const body = await response.json().catch(function () { return null; });
+                setEditMessage(editError(body) || 'ذخیره تغییرات انجام نشد. دوباره تلاش کنید.', 'error');
+                return;
+            }
+
+            const updated = await response.json();
+            applyName(updated.full_name);
+            editPassword.value = '';
+            setEditMessage('تغییرات ذخیره شد.', 'ok');
+        } catch (error) {
+            setEditMessage('ارتباط با سرور برقرار نشد. اتصال خود را بررسی کنید.', 'error');
+        } finally {
+            editSubmit.disabled = false;
+            editSubmit.textContent = 'ذخیره تغییرات';
+        }
+    });
+
+    // --- My bookings -------------------------------------------------------
+    const BOOKING_STATUS = {
+        pending: 'در انتظار تأیید',
+        confirmed: 'تأییدشده',
+        cancelled: 'لغوشده'
+    };
+
+    const bookingsBody = document.getElementById('profile-bookings-body');
+    const bookingsCaption = document.getElementById('profile-bookings-caption');
+    const searchInput = document.getElementById('topbar-search');
+    const PAY_TEMPLATE = document.getElementById('booking-action-pay');
+
+    let myBookings = [];
+    let bookingSearchTerm = '';
+
+    function isFinished(booking) {
+        const checkout = asDate(booking.check_out);
+        return Boolean(checkout) && checkout.getTime() < Date.now();
+    }
+
+    function dayLabel(value) {
+        if (!value) {
+            return '—';
+        }
+        const label = JalaliDate.format(value);
+        return label || '—';
+    }
+
+    function faNumber(value) {
+        return Number(value || 0).toLocaleString('fa-IR');
+    }
+
+    function renderKpis() {
+        const pending = myBookings.filter(function (booking) {
+            return booking.status === 'pending';
+        }).length;
+        const confirmed = myBookings.filter(function (booking) {
+            return booking.status === 'confirmed';
+        }).length;
+
+        document.getElementById('stat-bookings').textContent = faNumber(myBookings.length);
+        document.getElementById('stat-pending').textContent = faNumber(pending);
+        document.getElementById('stat-confirmed').textContent = faNumber(confirmed);
+    }
+
+    function bookingRow(booking) {
+        const row = document.createElement('tr');
+
+        const mainCell = document.createElement('td');
+        const title = document.createElement('p');
+        title.className = 'booking-title';
+        title.textContent = booking.listing_title || 'اقامتگاه';
+
+        const sub = document.createElement('p');
+        sub.className = 'booking-sub';
+        sub.textContent = [booking.listing_city, booking.room_name]
+            .filter(function (part) { return Boolean(part); })
+            .join(' · ');
+
+        mainCell.appendChild(title);
+        mainCell.appendChild(sub);
+
+        const datesCell = document.createElement('td');
+        datesCell.className = 'booking-dates';
+        datesCell.textContent = 'ورود ' + dayLabel(booking.check_in)
+            + ' — خروج ' + dayLabel(booking.check_out);
+
+        const status = String(booking.status || '').toLowerCase();
+        const statusCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-' + (BOOKING_STATUS[status] ? status : 'pending');
+        badge.textContent = BOOKING_STATUS[status] || booking.status || '—';
+        statusCell.appendChild(badge);
+
+        const actionsCell = document.createElement('td');
+        // A pending booking can still be paid or cancelled; a confirmed one
+        // can only be cancelled (the room is held either way).
+        if (status === 'pending' || status === 'confirmed') {
+            const actions = document.createElement('div');
+            actions.className = 'booking-actions';
+
+            if (status === 'pending') {
+                // Mock payment runs in place: PATCH /pay confirms the booking.
+                const payButton = PAY_TEMPLATE.content.firstElementChild.cloneNode(true);
+                payButton.setAttribute('data-id', booking.id);
+                actions.appendChild(payButton);
+            }
+
+            if (status === 'confirmed' && isFinished(booking)) {
+                const reviewButton = document.createElement('button');
+                reviewButton.type = 'button';
+                reviewButton.className = 'mini-btn';
+                reviewButton.textContent = 'ثبت نظر';
+                reviewButton.setAttribute('data-action', 'review');
+                reviewButton.setAttribute('data-id', booking.id);
+                reviewButton.setAttribute('data-listing', booking.listing_title || 'اقامتگاه');
+                actions.appendChild(reviewButton);
+            }
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'mini-btn';
+            cancelBtn.textContent = 'لغو رزرو';
+            cancelBtn.setAttribute('data-action', 'cancel');
+            cancelBtn.setAttribute('data-id', booking.id);
+
+            actions.appendChild(cancelBtn);
+            actionsCell.appendChild(actions);
+        } else {
+            actionsCell.textContent = '—';
+        }
+
+        row.appendChild(mainCell);
+        row.appendChild(datesCell);
+        row.appendChild(statusCell);
+        row.appendChild(actionsCell);
+        return row;
+    }
+
+    function renderBookings() {
+        const needle = bookingSearchTerm.trim().toLowerCase();
+        const rows = myBookings.filter(function (booking) {
+            if (!needle) { return true; }
+            return [booking.listing_title, booking.listing_city, booking.room_name, booking.status]
+                .filter(Boolean)
+                .some(function (field) { return String(field).toLowerCase().indexOf(needle) !== -1; });
+        });
+
+        bookingsCaption.textContent = rows.length.toLocaleString('fa-IR') + ' رزرو از '
+            + myBookings.length.toLocaleString('fa-IR') + ' رزرو شما';
+
+        bookingsBody.textContent = '';
+        if (rows.length === 0) {
+            const empty = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 4;
+            cell.className = 'table-empty';
+            cell.textContent = myBookings.length === 0
+                ? 'هنوز رزروی ثبت نکرده‌اید. از صفحه اصلی یک اقامتگاه انتخاب کنید.'
+                : 'رزروی با این جستجو پیدا نشد.';
+            empty.appendChild(cell);
+            bookingsBody.appendChild(empty);
+            return;
+        }
+
+        rows.forEach(function (booking) {
+            bookingsBody.appendChild(bookingRow(booking));
+        });
+    }
+
+    function makeIdempotencyKey() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        return 'profile-action-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+    }
+
+    async function runBookingAction(btn) {
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action') || 'cancel';
+        btn.disabled = true;
+
+        // Mock payment confirms the pending booking; cancellation releases it.
+        const endpoint = action === 'pay'
+            ? '/api/v1/bookings/' + encodeURIComponent(id) + '/pay'
+            : '/api/v1/bookings/' + encodeURIComponent(id) + '/cancel';
+
+        const alertBox = document.getElementById('booking-action-alert');
+        function showAlert(message, ok) {
+            if (!alertBox) { return; }
+            alertBox.textContent = message;
+            alertBox.style.background = ok ? '#e7f3ea' : '#fdecea';
+            alertBox.style.color = ok ? '#2f6b3a' : '#9a2f2f';
+            alertBox.classList.remove('hidden');
+        }
+        function hideAlert() {
+            if (alertBox) { alertBox.classList.add('hidden'); }
+        }
+
+        try {
+            const response = await fetch(endpoint, {
+                method: 'PATCH',
+                headers: {
+                    Authorization: 'Bearer ' + token,
+                    'Idempotency-Key': makeIdempotencyKey()
+                }
+            });
+            if (response.status === 401) {
+                signOut();
+                return;
+            }
+            if (!response.ok) {
+                let message = 'عملیات انجام نشد. دوباره تلاش کنید.';
+                try {
+                    const body = await response.json();
+                    if (body && body.detail) { message = body.detail; }
+                } catch (error) { /* keep generic */ }
+                showAlert(message, false);
+                btn.disabled = false;
+                return;
+            }
+
+            const data = await response.json();
+            if (action === 'pay') {
+                // Update the local booking to confirmed and reflect it in the UI.
+                const idx = myBookings.findIndex(function (b) { return b.id === id; });
+                if (idx !== -1) {
+                    myBookings[idx].status = 'confirmed';
+                }
+                showAlert('پرداخت با موفقیت انجام شد. رزرو شما قطعی است.', true);
+            } else {
+                const idx = myBookings.findIndex(function (b) { return b.id === id; });
+                if (idx !== -1) {
+                    myBookings[idx].status = (data && data.status) ? data.status : 'cancelled';
+                }
+            }
+            renderBookings();
+            renderKpis();
+            renderCards();
+        } catch (error) {
+            showAlert('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.', false);
+            btn.disabled = false;
+            return;
+        }
+
+        loadBookings();
+    }
+
+    function formatPrice(value) {
+        return Number(value || 0).toLocaleString('fa-IR') + ' تومان';
+    }
+
+    function bookingCard(booking, history) {
+        const card = document.createElement('div');
+        card.className = 'booking-card';
+
+        const media = document.createElement('div');
+        media.className = 'booking-card-media';
+        media.textContent = '🏡';
+
+        const body = document.createElement('div');
+        body.className = 'booking-card-body';
+
+        const title = document.createElement('h3');
+        title.className = 'booking-card-title';
+        title.textContent = booking.listing_title || 'اقامتگاه';
+
+        const meta = document.createElement('p');
+        meta.className = 'booking-card-meta';
+        meta.textContent = [booking.listing_city, booking.room_name].filter(Boolean).join(' · ');
+
+        const dates = document.createElement('p');
+        dates.className = 'booking-card-meta';
+        dates.textContent = 'ورود ' + dayLabel(booking.check_in) + ' — خروج ' + dayLabel(booking.check_out);
+
+        const status = String(booking.status || '').toLowerCase();
+        const badge = document.createElement('span');
+        if (history) {
+            if (status === 'cancelled') {
+                badge.className = 'badge badge-cancelled';
+                badge.textContent = 'لغو شده';
+            } else {
+                badge.className = 'badge badge-confirmed';
+                badge.textContent = 'سفر انجام شده';
+            }
+        } else {
+            badge.className = 'badge badge-' + (status === 'confirmed' ? 'confirmed' : 'pending');
+            badge.textContent = status === 'confirmed' ? 'تایید شده' : 'در انتظار پرداخت';
+        }
+
+        const price = document.createElement('p');
+        price.className = 'booking-card-meta';
+        const nights = Math.round((new Date((booking.check_out || '') + 'T00:00:00Z') - new Date((booking.check_in || '') + 'T00:00:00Z')) / 86400000);
+        const total = (Number(booking.price_per_night) || 0) * (isFinite(nights) && nights > 0 ? nights : 0);
+        price.textContent = 'مبلغ: ' + formatPrice(total);
+
+        body.appendChild(title);
+        body.appendChild(meta);
+        body.appendChild(dates);
+        body.appendChild(price);
+        body.appendChild(badge);
+
+        if (!history && (status === 'pending' || status === 'confirmed')) {
+            const actions = document.createElement('div');
+            actions.className = 'booking-card-actions';
+            if (status === 'pending') {
+                const payBtn = document.createElement('button');
+                payBtn.type = 'button';
+                payBtn.className = 'mini-btn primary';
+                payBtn.setAttribute('data-action', 'pay');
+                payBtn.setAttribute('data-id', booking.id);
+                payBtn.textContent = 'پرداخت';
+                actions.appendChild(payBtn);
+            }
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'mini-btn';
+            cancelBtn.setAttribute('data-action', 'cancel');
+            cancelBtn.setAttribute('data-id', booking.id);
+            cancelBtn.textContent = 'لغو رزرو';
+            actions.appendChild(cancelBtn);
+            body.appendChild(actions);
+        } else if (history && status === 'confirmed') {
+            const actions = document.createElement('div');
+            actions.className = 'booking-card-actions';
+            const reviewBtn = document.createElement('button');
+            reviewBtn.type = 'button';
+            reviewBtn.className = 'mini-btn';
+            reviewBtn.setAttribute('data-action', 'review');
+            reviewBtn.setAttribute('data-id', booking.id);
+            reviewBtn.setAttribute('data-listing', booking.listing_title || 'اقامتگاه');
+            reviewBtn.textContent = 'ثبت نظر';
+            actions.appendChild(reviewBtn);
+            body.appendChild(actions);
+        }
+
+        card.appendChild(media);
+        card.appendChild(body);
+        return card;
+    }
+
+    function matchesBookingSearch(booking) {
+        const needle = bookingSearchTerm.trim().toLowerCase();
+        if (!needle) { return true; }
+        return [booking.listing_title, booking.listing_city, booking.room_name, booking.status]
+            .filter(Boolean)
+            .some(function (field) { return String(field).toLowerCase().indexOf(needle) !== -1; });
+    }
+
+    function renderCards() {
+        const activeContainer = document.getElementById('bookings-cards');
+        const historyContainer = document.getElementById('history-cards');
+        if (activeContainer) { activeContainer.textContent = ''; }
+        if (historyContainer) { historyContainer.textContent = ''; }
+
+        const filtered = myBookings.filter(matchesBookingSearch);
+        const active = filtered.filter(function (b) {
+            return b.status === 'pending' || (b.status === 'confirmed' && !isFinished(b));
+        });
+        const history = filtered.filter(function (b) {
+            return b.status === 'cancelled' || (b.status === 'confirmed' && isFinished(b));
+        });
+
+        if (activeContainer) {
+            if (active.length === 0) {
+                activeContainer.textContent = bookingSearchTerm.trim()
+                    ? 'رزرو فعالی با این جستجو پیدا نشد.'
+                    : 'رزرو فعالی وجود ندارد.';
+            } else {
+                active.forEach(function (b) { activeContainer.appendChild(bookingCard(b, false)); });
+            }
+        }
+        if (historyContainer) {
+            if (history.length === 0) {
+                historyContainer.textContent = bookingSearchTerm.trim()
+                    ? 'سفری با این جستجو پیدا نشد.'
+                    : 'تاریخچهٔ سفری وجود ندارد.';
+            } else {
+                history.forEach(function (b) { historyContainer.appendChild(bookingCard(b, true)); });
+            }
+        }
+    }
+
+    // tab switching
+    document.querySelectorAll('.tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const target = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+            btn.classList.add('active');
+            const panel = document.getElementById('tab-' + target);
+            if (panel) { panel.classList.add('active'); }
+        });
+    });
+
+    async function loadBookings() {
+        try {
+            const response = await fetch('/api/v1/bookings/mine', {
+                headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' }
+            });
+
+            if (response.status === 401) {
+                signOut();
+                return;
+            }
+            if (!response.ok) {
+                throw new Error('Unexpected status ' + response.status);
+            }
+
+            const data = await response.json();
+            myBookings = Array.isArray(data) ? data : [];
+            renderBookings();
+            renderKpis();
+            renderCards();
+        } catch (error) {
+            bookingsBody.textContent = '';
+            const failed = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 4;
+            cell.className = 'table-empty';
+            cell.textContent = 'دریافت رزروها انجام نشد. دوباره تلاش کنید.';
+            failed.appendChild(cell);
+            bookingsBody.appendChild(failed);
+            bookingsCaption.textContent = 'خطا در دریافت رزروها';
+        }
+    }
+
+    bookingsBody.addEventListener('click', function (event) {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) {
+            return;
+        }
+        if (btn.getAttribute('data-action') === 'review') {
+            openReviewModal(btn);
+            return;
+        }
+        runBookingAction(btn);
+    });
+
+    // --- Reviews (local only) ---------------------------------------------
+    const REVIEW_KEY = 'boomgardi_reviews';
+    const reviewModal = document.getElementById('review-modal');
+    const reviewForm = document.getElementById('review-form');
+    const reviewBookingId = document.getElementById('review-booking-id');
+    const reviewRating = document.getElementById('review-rating');
+    const reviewText = document.getElementById('review-text');
+    const reviewMessage = document.getElementById('review-message');
+    const reviewSub = document.getElementById('review-modal-sub');
+
+    function readReviews() {
+        try {
+            const stored = JSON.parse(localStorage.getItem(REVIEW_KEY) || '[]');
+            return Array.isArray(stored) ? stored : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function openReviewModal(btn) {
+        reviewBookingId.value = btn.getAttribute('data-id') || '';
+        reviewSub.textContent = btn.getAttribute('data-listing') || 'اقامتگاه';
+        reviewRating.value = '5';
+        reviewText.value = '';
+        reviewMessage.textContent = '';
+        reviewMessage.classList.remove('error', 'ok');
+        reviewModal.classList.remove('hidden');
+        reviewText.focus();
+    }
+
+    function closeReviewModal() {
+        reviewModal.classList.add('hidden');
+    }
+
+    document.getElementById('review-close').addEventListener('click', closeReviewModal);
+    document.getElementById('review-cancel').addEventListener('click', closeReviewModal);
+    reviewModal.addEventListener('click', function (event) {
+        if (event.target === reviewModal) { closeReviewModal(); }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !reviewModal.classList.contains('hidden')) {
+            closeReviewModal();
+        }
+    });
+
+    reviewForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const text = reviewText.value.trim();
+        if (text.length < 5) {
+            reviewMessage.textContent = 'متن نظر باید دست‌کم ۵ نویسه باشد.';
+            reviewMessage.classList.remove('ok');
+            reviewMessage.classList.add('error');
+            return;
+        }
+
+        const reviews = readReviews();
+        reviews.push({
+            booking_id: reviewBookingId.value,
+            listing: reviewSub.textContent,
+            rating: Number(reviewRating.value) || 5,
+            text: text,
+            created_at: new Date().toISOString()
+        });
+
+        try {
+            localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
+        } catch (error) {
+            reviewMessage.textContent = 'ذخیرهٔ نظر در این مرورگر ممکن نشد.';
+            reviewMessage.classList.remove('ok');
+            reviewMessage.classList.add('error');
+            return;
+        }
+
+        reviewMessage.textContent = 'نظر شما ثبت شد. سپاس از همراهی شما.';
+        reviewMessage.classList.remove('error');
+        reviewMessage.classList.add('ok');
+        reviewText.value = '';
+        renderBookings();
+    });
+
+    searchInput.addEventListener('input', function (event) {
+        bookingSearchTerm = event.target.value;
+        renderBookings();
+        renderCards();
+    });
+
+    function bindCardActions(container) {
+        if (!container) { return; }
+        container.addEventListener('click', function (event) {
+            const btn = event.target.closest('button[data-action]');
+            if (!btn) { return; }
+            if (btn.getAttribute('data-action') === 'review') {
+                openReviewModal(btn);
+                return;
+            }
+            runBookingAction(btn);
+        });
+    }
+
+    bindCardActions(document.getElementById('bookings-cards'));
+    bindCardActions(document.getElementById('history-cards'));
+
+    loadBookings();
+})();
+</script>
+<script src="/static/js/notifications.js"></script>
+</body>
+</html>
