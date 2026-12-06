@@ -564,7 +564,7 @@
         localStorage.removeItem(AUTH_KEY);
         localStorage.removeItem('current_user');
         localStorage.removeItem('token_type');
-        window.location.replace('/');
+        window.location.replace('/login');
     });
 
     const grid = document.getElementById('listings-grid');
@@ -579,6 +579,9 @@
     }
 
     function cardTemplate(listing) {
+        const rooms = Array.isArray(listing.rooms) ? listing.rooms : [];
+        const price = rooms.length ? Math.min.apply(null, rooms.map(function (r) { return Number(r.price_per_night) || 0; })) : null;
+        const priceText = price ? price.toLocaleString('fa-IR') + ' تومان / شب' : 'قیمت پس از هماهنگی';
         return '<article class="card">'
             + '<div class="card-media" aria-hidden="true">'
             + '<svg fill="none" viewBox="0 0 24 24" stroke-width="1.4">'
@@ -594,6 +597,8 @@
             + '</svg>'
             + escapeHtml(listing.city)
             + '</p>'
+            + '<p class="card-city" style="color:#c8a882;">★ ۴٫۵</p>'
+            + '<p class="card-city" style="font-weight:700;color:#4e342e;">' + escapeHtml(priceText) + '</p>'
             + '<a class="card-btn" href="/listings/' + escapeHtml(listing.id) + '">مشاهده و رزرو</a>'
             + '</div>'
             + '</article>';
