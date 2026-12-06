@@ -6,6 +6,7 @@ from fastapi.templating import Jinja2Templates
 from app.api.v1.auth import router as auth_router
 from app.api.v1.bookings import router as bookings_router
 from app.api.v1.listings import router as listings_router
+from app.api.v1.rooms import router as rooms_router
 from app.api.v1.notifications import router as notifications_router
 from app.api.v1.users import router as users_router
 
@@ -18,6 +19,7 @@ templates = Jinja2Templates(directory="app/templates")
 app.include_router(auth_router, prefix="/api/v1/auth", tags=["auth"])
 app.include_router(users_router, prefix="/api/v1/users", tags=["users"])
 app.include_router(listings_router, prefix="/api/v1/listings", tags=["listings"])
+app.include_router(rooms_router, prefix="/api/v1/rooms", tags=["rooms"])
 app.include_router(bookings_router, prefix="/api/v1/bookings", tags=["bookings"])
 app.include_router(
     notifications_router,
